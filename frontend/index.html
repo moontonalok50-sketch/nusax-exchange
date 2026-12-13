@@ -30,6 +30,7 @@
       overflow-x: hidden;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      line-height: 1.35;
     }
     .mono { font-family: 'Consolas', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
@@ -278,27 +279,45 @@
     /* Mobile-First Refinements for Phones (<= 640px) */
     @media (max-width: 640px) {
       .wrap { padding: 6px; gap: 6px; }
-      .topbar { padding: 7px 8px; gap: 6px; }
-      .brand { font-size: 0.85rem; }
-      .ticker-stats { width: 100%; justify-content: space-between; gap: 6px; padding: 4px 6px; background: var(--bg-input); border-radius: 7px; border: 1px solid var(--border); }
-      .stat-item strong { font-size: 0.76rem; }
-      .right-tools { width: 100%; justify-content: space-between; gap: 4px; }
-      .btn-deposit, .btn-withdraw { flex: 1; text-align: center; padding: 6px 6px; font-size: 0.7rem; }
+      .topbar { padding: 6px 8px; gap: 5px; }
+      .brand { font-size: 0.82rem; }
+      .logo { width: 24px; height: 24px; font-size: 0.78rem; }
+      .main-nav { width: 100%; justify-content: space-between; }
+      .nav-tab { flex: 1; text-align: center; padding: 6px 6px; font-size: 0.7rem; }
+      .pairs { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .pill { padding: 6px 4px; text-align: center; font-size: 0.7rem; }
+      .ticker-stats { width: 100%; justify-content: space-between; gap: 6px; padding: 5px 8px; background: var(--bg-input); border-radius: 7px; border: 1px solid var(--border); }
+      .stat-item strong { font-size: 0.74rem; }
+      .right-tools { width: 100%; justify-content: flex-start; gap: 4px; }
+      .btn-deposit, .btn-withdraw { flex: 1; min-width: 96px; text-align: center; padding: 7px 6px; font-size: 0.7rem; }
+      .icon-btn { min-height: 32px; padding: 5px 7px; font-size: 0.75rem; }
+      .status { padding: 6px 7px; font-size: 0.66rem; }
 
-      .sc-shell { height: 390px; }
-      .sc-top-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; justify-content: flex-start; gap: 4px; padding: 5px 6px; }
+      /* Put Order Ticket right below Chart on mobile for effortless execution */
+      .grid-main > .panel.card:nth-child(3) { order: 2; }
+      .grid-main > .panel.card:nth-child(2) { order: 3; }
+
+      .sc-shell { height: 355px; }
+      .sc-top-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; justify-content: flex-start; gap: 4px; padding: 4px 6px; }
       .sc-group { flex-wrap: nowrap; flex-shrink: 0; }
-      .sc-btn { padding: 6px 7px; font-size: 0.7rem; }
-      .sc-body { height: calc(100% - 72px); }
+      .sc-btn { min-height: 32px; padding: 5px 7px; font-size: 0.69rem; }
+      .sc-body { height: calc(100% - 68px); }
+      .sc-bottom-bar { padding: 3px 6px; font-size: 0.65rem; }
+      .sc-range-btn, .sc-scale-toggle { padding: 4px 5px; font-size: 0.65rem; }
 
-      .sc-legend { left: 32px; top: 6px; max-width: calc(100% - 104px); font-size: 0.62rem; }
+      .sc-legend { left: 32px; top: 6px; max-width: calc(100% - 96px); font-size: 0.6rem; }
       .legend-line { padding: 2px 5px; gap: 4px; }
-      .ind-pill-row { font-size: 0.6rem; padding: 1px 5px; }
-      .chart-line-tag { left: 32px; max-width: calc(100% - 104px); font-size: 0.6rem; padding: 2px 5px; }
+      .ind-pill-row { font-size: 0.59rem; padding: 1px 5px; }
+      .chart-line-tag { left: 32px; max-width: calc(100% - 96px); font-size: 0.59rem; padding: 2px 5px; }
 
+      .card { padding: 9px; }
+      .tab-btn, .submit-btn, .pct-btn { min-height: 34px; }
       .form-grid { grid-template-columns: 1fr; gap: 8px; padding: 10px; }
       #tpslQuickWrap > div:first-child { grid-template-columns: 1fr 1fr !important; }
       #tpslQuickWrap > div:first-child > div:last-child { grid-column: span 2; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .kpi-card { padding: 9px; }
+      .kpi-card strong { font-size: 0.88rem; }
     }
   </style>
 </head>
@@ -992,7 +1011,7 @@
     // Chart & Viewport State
     let tfSeconds = 1;
     let candleBuckets = { "BTC/IDR": {}, "ETH/IDR": {}, "SOL/IDR": {}, "BNB/IDR": {} };
-    let visibleBars = window.innerWidth <= 640 ? 55 : 90;
+    let visibleBars = window.innerWidth <= 640 ? 52 : 90;
     let panOffset = 0;
     let isDraggingPan = false;
     let dragStartX = 0;
@@ -1930,7 +1949,7 @@
       const W = rect.width;
       const H = rect.height;
       const isMobile = W < 540;
-      const rightAxisW = isMobile ? 64 : 84;
+      const rightAxisW = isMobile ? 60 : 84;
       const bottomAxisH = 22;
       const chartW = Math.max(80, W - rightAxisW);
       const totalChartH = Math.max(100, H - bottomAxisH);
@@ -1952,7 +1971,9 @@
       const subInds = visInds.filter(i => INDICATOR_CATALOG.find(m => m.id === i.type)?.pane === "sub");
 
       const subPaneCount = subInds.length;
-      const subPaneTotalH = subPaneCount > 0 ? Math.min(totalChartH * 0.42, subPaneCount * (isMobile ? 64 : 92)) : 0;
+      const maxSubRatio = isMobile ? 0.32 : 0.42;
+      const subEachMax = isMobile ? 56 : 92;
+      const subPaneTotalH = subPaneCount > 0 ? Math.min(totalChartH * maxSubRatio, subPaneCount * subEachMax) : 0;
       const mainH = totalChartH - subPaneTotalH;
       const subEachH = subPaneCount > 0 ? subPaneTotalH / subPaneCount : 0;
 
@@ -2009,7 +2030,7 @@
       canvas._yToPrice = yToPrice;
 
       // Grid & Right Price Axis
-      ctx.font = isMobile ? "9.5px Consolas, monospace" : "11px Consolas, monospace";
+      ctx.font = isMobile ? "9px Consolas, monospace" : "11px Consolas, monospace";
       const gridRows = isMobile ? 4 : 6;
       for (let i = 0; i <= gridRows; i++) {
         const y = (mainH / gridRows) * i;
@@ -2610,7 +2631,7 @@
     function clearDrawings() { drawings = []; persistDrawings(); renderChart(); }
     function zoomStep(delta) { visibleBars = Math.max(25, Math.min(360, visibleBars + delta)); renderChart(); }
     function setVisibleBars(n) { visibleBars = n; panOffset = 0; renderChart(); }
-    function resetZoom() { visibleBars = window.innerWidth <= 640 ? 55 : 90; panOffset = 0; scaleMode = "normal"; renderChart(); }
+    function resetZoom() { visibleBars = window.innerWidth <= 640 ? 52 : 90; panOffset = 0; scaleMode = "normal"; renderChart(); }
 
     function toggleScaleMode(mode) {
       scaleMode = scaleMode === mode ? "normal" : mode;
@@ -3443,259 +3464,209 @@
       const maxAmt = Math.max(...ob.asks.map(a => a.amount), ...ob.bids.map(b => b.amount), 0.1);
       document.getElementById("asksBox").innerHTML = ob.asks.map(a => {
         const w = Math.min(100, (a.amount / maxAmt) * 100);
-        return `<div class="ob-row mono" onclick="pickBookPrice(${a.price})"><div class="ob-bar" style="width:${w}%;background:#f23645;"></div><span class="ask">${Math.round(a.price).toLocaleString("id-ID")}</span><span>${a.amount.toFixed(4)}</span></div>`;
+        return `<div class="ob-row mono" onclick="document.getElementById('orderType').value='LIMIT';togglePriceInput();document.getElementById('inputPrice').value=${Math.round(a.price)};updateEstimate();"><div class="ob-bar" style="width:${w}%;background:#f23645;"></div><span class="ask">${Math.round(a.price).toLocaleString("id-ID")}</span><span>${a.amount.toFixed(4)}</span></div>`;
       }).join("");
-      document.getElementById("midPrice").textContent = fmtIdr(price);
       document.getElementById("bidsBox").innerHTML = ob.bids.map(b => {
         const w = Math.min(100, (b.amount / maxAmt) * 100);
-        return `<div class="ob-row mono" onclick="pickBookPrice(${b.price})"><div class="ob-bar" style="width:${w}%;background:#089981;"></div><span class="bid">${Math.round(b.price).toLocaleString("id-ID")}</span><span>${b.amount.toFixed(4)}</span></div>`;
+        return `<div class="ob-row mono" onclick="document.getElementById('orderType').value='LIMIT';togglePriceInput();document.getElementById('inputPrice').value=${Math.round(b.price)};updateEstimate();"><div class="ob-bar" style="width:${w}%;background:#10b981;"></div><span class="bid">${Math.round(b.price).toLocaleString("id-ID")}</span><span>${b.amount.toFixed(4)}</span></div>`;
       }).join("");
+      document.getElementById("midPrice").textContent = fmtIdr(price);
 
-      document.getElementById("liveTapeBox").innerHTML = (state.trades || []).map(t => `
-        <div class="ob-row mono">
-          <span style="color:var(--muted);">${t.time}</span>
-          <span class="${t.side === "BUY" ? "bid" : "ask"}">${Math.round(t.price).toLocaleString("id-ID")}</span>
-          <span>${Number(t.amount).toFixed(4)}</span>
+      document.getElementById("liveTapeBox").innerHTML = (state.executions || []).slice(0, 14).map(e => `
+        <div class="ob-row mono" style="cursor:default;">
+          <span style="color:var(--muted);">${e.time}</span>
+          <span class="${e.side === "BUY" ? "bid" : "ask"}">${Math.round(e.price).toLocaleString("id-ID")}</span>
+          <span>${Number(e.amount).toFixed(4)}</span>
         </div>`).join("");
 
-      document.getElementById("openCount").textContent = `${state.open_orders.length} Aktif`;
-      document.getElementById("openOrdersBody").innerHTML = state.open_orders.map(o => {
-        const tpslStr = (o.tp_price || o.sl_price || o.trailing_pct)
-          ? `<span style="color:#34d399;">TP:${o.tp_price ? fmtIdr(o.tp_price) : "-"}</span> <span style="color:#fda4af;">SL:${o.sl_price ? fmtIdr(o.sl_price) : "-"}</span>${o.trailing_pct ? ` <span style="color:#fbbf24;">Tr:${o.trailing_pct}%</span>` : ""}`
-          : `<span style="color:var(--muted);">-</span>`;
-        return `
-        <tr>
-          <td>${o.time}</td><td><strong>${o.pair}</strong></td>
-          <td><span class="badge-side ${o.side === "BUY" ? "badge-buy" : "badge-sell"}">${o.side}</span></td>
-          <td class="mono">${fmtIdr(o.price)}</td><td class="mono">${Number(o.amount).toFixed(4)}</td>
-          <td class="mono" style="font-size:0.67rem;">${tpslStr}</td>
-          <td><button class="cancel-btn" onclick="cancelOrder('${o.id}')">Batal</button></td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:12px;">Tidak ada open limit order</td></tr>`;
+      const openOrders = state.open_orders || [];
+      document.getElementById("openCount").textContent = `${openOrders.length} Aktif`;
+      document.getElementById("openOrdersBody").innerHTML = openOrders.length ? openOrders.map(o => {
+        const ocoTxt = [o.tp_price ? `TP ${Math.round(o.tp_price).toLocaleString("id-ID")}` : "", o.sl_price ? `SL ${Math.round(o.sl_price).toLocaleString("id-ID")}` : "", o.trailing_pct ? `Tr ${o.trailing_pct}%` : ""].filter(Boolean).join(" / ") || "-";
+        return `<tr><td>${o.time}</td><td><strong>${o.pair}</strong></td><td><span class="badge-side ${o.side === "BUY" ? "badge-buy" : "badge-sell"}">${o.side}</span></td><td class="mono">${fmtIdr(o.price)}</td><td class="mono">${Number(o.amount).toFixed(4)}</td><td class="mono" style="font-size:0.67rem;color:#93c5fd;">${ocoTxt}</td><td><button class="cancel-btn" onclick="cancelOrder('${o.id}')">Batal</button></td></tr>`;
+      }).join("") : `<tr><td colspan="7" style="color:var(--muted);text-align:center;">Tidak ada open limit order</td></tr>`;
 
-      document.getElementById("recentExecBody").innerHTML = (state.executions || []).slice(0, 6).map(e => `
-        <tr>
-          <td>${e.time}</td><td><strong>${e.pair}</strong></td>
-          <td><span class="badge-side ${e.side === "BUY" ? "badge-buy" : "badge-sell"}">${e.side}</span></td>
-          <td>${e.order_type}</td><td class="mono">${fmtIdr(e.price)}</td><td class="mono">${fmtIdr(e.fee_idr)}</td>
-          <td class="mono" style="color:${e.pnl >= 0 ? "#10b981" : "#f23645"}">${e.side === "SELL" ? fmtSignedIdr(e.pnl) : "-"}</td>
-        </tr>`).join("");
+      const recExec = (state.executions || []).slice(0, 6);
+      document.getElementById("recentExecBody").innerHTML = recExec.length ? recExec.map(e => `
+        <tr><td>${e.time}</td><td><strong>${e.pair}</strong></td><td><span class="badge-side ${e.side === "BUY" ? "badge-buy" : "badge-sell"}">${e.side}</span></td><td>${e.order_type}</td><td class="mono">${fmtIdr(e.price)}</td><td class="mono">${fmtIdr(e.fee_idr)}</td><td class="mono" style="color:${e.pnl >= 0 ? "#10b981" : "#f23645"}">${e.side === "SELL" ? fmtSignedIdr(e.pnl) : "-"}</td></tr>`).join("") : `<tr><td colspan="7" style="color:var(--muted);text-align:center;">Belum ada eksekusi</td></tr>`;
 
       if (state.latest_exec && state.latest_exec.id !== lastExecId) {
         lastExecId = state.latest_exec.id;
         const ex = state.latest_exec;
-        playSoundFx("exec");
-        const title = ex.order_type === "OCO_TP" ? "🎯 OCO Take-Profit Terpicu!"
-          : ex.order_type === "OCO_SL" ? "🛑 OCO Stop-Loss / Trailing Terpicu!"
-          : `✅ Order ${ex.side} Tereksekusi`;
-        showToast(title, `${ex.pair} · ${Number(ex.amount).toFixed(4)} @ ${fmtIdr(ex.price)} (Fee ${fmtIdr(ex.fee_idr)})`, ex.side === "BUY" ? "#089981" : "#f23645");
-        pushNotif(title, `${ex.pair} ${ex.side} ${Number(ex.amount).toFixed(4)} @ ${fmtIdr(ex.price)}`);
+        const msg = `${ex.side} ${ex.amount} ${ex.pair} @ ${fmtIdr(ex.price)} (Fee ${fmtIdr(ex.fee_idr)})`;
+        pushNotif(`Order ${ex.order_type} Tereksekusi`, msg);
+        showToast(`Order ${ex.side} Tereksekusi`, msg, ex.side === "BUY" ? "#089981" : "#f23645");
       }
 
       if (state.latest_alert && state.latest_alert.id !== lastAlertId) {
         lastAlertId = state.latest_alert.id;
         playSoundFx("alert");
-        showToast("⏰ Target Harga Tercapai!", `${state.latest_alert.pair} menyentuh ${fmtIdr(state.latest_alert.price)}`, "#f59e0b");
-        pushNotif("⏰ Alert Harga", `${state.latest_alert.pair} @ ${fmtIdr(state.latest_alert.price)}`);
+        pushNotif("Alert Harga Tercapai", `${state.latest_alert.pair} menyentuh ${fmtIdr(state.latest_alert.target)}`);
+        showToast("⏰ Target Harga Tercapai", `${state.latest_alert.pair} @ ${fmtIdr(state.latest_alert.target)}`, "#f59e0b");
       }
 
-      ingestTick(currentPair, price);
+      if (state.prices) {
+        ["BTC/IDR", "ETH/IDR", "SOL/IDR", "BNB/IDR"].forEach(p => { if (state.prices[p]) ingestTick(p, state.prices[p]); });
+      }
       renderChart();
       if (document.getElementById("pagePortfolio").style.display === "grid") renderPortfolio();
       if (document.getElementById("pageSecurity").style.display === "grid") renderSecurityPage();
-      if (document.getElementById("alertModal").classList.contains("open")) renderAlertsTable();
-    }
-
-    function pickBookPrice(p) {
-      document.getElementById("orderType").value = "LIMIT";
-      document.getElementById("inputPrice").disabled = false;
-      document.getElementById("inputPrice").value = Math.round(p);
-      updateEstimate();
-    }
-
-    setInterval(() => {
-      const now = new Date();
-      const wib = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false });
-      const el = document.getElementById("wibClock");
-      if (el) el.textContent = `${wib} WIB (UTC+7)`;
-    }, 1000);
-
-    // --- STATIC / OFFLINE FALLBACK DEMO ENGINE ---
-    function buildDemoOrderbook(basePx) {
-      const asks = [];
-      const bids = [];
-      for (let i = 1; i <= 6; i++) {
-        asks.push({ price: Math.round(basePx * (1 + i * 0.0004)), amount: +(Math.random() * 1.4 + 0.12).toFixed(4) });
-        bids.push({ price: Math.round(basePx * (1 - i * 0.0004)), amount: +(Math.random() * 1.4 + 0.12).toFixed(4) });
-      }
-      return { asks: asks.reverse(), bids };
     }
 
     function initStaticDemoState() {
-      const basePrices = { "BTC/IDR": 1485000000, "ETH/IDR": 54200000, "SOL/IDR": 2890000, "BNB/IDR": 9850000 };
-      const nowTime = new Date().toLocaleTimeString("id-ID");
+      if (staticFallbackStarted && state) return;
+      staticFallbackStarted = true;
+      sessionToken = "demo-local-session-token";
+      const basePrices = {
+        "BTC/IDR": 1425000000,
+        "ETH/IDR": 54200000,
+        "SOL/IDR": 2840000,
+        "BNB/IDR": 9650000
+      };
+      const mkBook = (px) => {
+        const asks = [0.0005, 0.0012, 0.0025, 0.004, 0.008].map((amt, i) => ({
+          price: px * (1 + (i + 1) * 0.0004),
+          amount: amt
+        }));
+        const bids = [0.0006, 0.0015, 0.0022, 0.005, 0.009].map((amt, i) => ({
+          price: px * (1 - (i + 1) * 0.0004),
+          amount: amt
+        }));
+        return { asks, bids };
+      };
       state = {
-        session_token: "demo-local-token",
+        session_token: sessionToken,
         prices: { ...basePrices },
         stats: {
           "BTC/IDR": { change: 2.45 },
           "ETH/IDR": { change: 1.82 },
-          "SOL/IDR": { change: -0.64 },
-          "BNB/IDR": { change: 1.15 }
+          "SOL/IDR": { change: 4.15 },
+          "BNB/IDR": { change: -0.64 }
         },
-        balances: { IDR: 250000000, BTC: 0.025, ETH: 0.4, SOL: 5, BNB: 1.5 },
+        balances: { IDR: 250000000, BTC: 0.025, ETH: 0.5, SOL: 4, BNB: 1 },
         locked_idr: 0,
-        avg_buy: { BTC: 1462000000, ETH: 53400000, SOL: 2920000, BNB: 9700000 },
-        tpsl: {
-          BTC: { tp: 1525000000, sl: 1455000000, trailing_pct: null }
-        },
-        realized_pnl: { BTC: 1850000, ETH: 420000, SOL: -115000, BNB: 210000 },
+        avg_buy: { BTC: 1402000000, ETH: 53100000, SOL: 2720000, BNB: 9700000 },
+        realized_pnl: { BTC: 1250000, ETH: 320000, SOL: 215000, BNB: -45000 },
+        tpsl: { BTC: { tp: 1465000000, sl: 1395000000, trailing_pct: null } },
         orderbooks: {
-          "BTC/IDR": buildDemoOrderbook(basePrices["BTC/IDR"]),
-          "ETH/IDR": buildDemoOrderbook(basePrices["ETH/IDR"]),
-          "SOL/IDR": buildDemoOrderbook(basePrices["SOL/IDR"]),
-          "BNB/IDR": buildDemoOrderbook(basePrices["BNB/IDR"])
+          "BTC/IDR": mkBook(basePrices["BTC/IDR"]),
+          "ETH/IDR": mkBook(basePrices["ETH/IDR"]),
+          "SOL/IDR": mkBook(basePrices["SOL/IDR"]),
+          "BNB/IDR": mkBook(basePrices["BNB/IDR"])
         },
-        trades: [
-          { time: nowTime, price: basePrices["BTC/IDR"], amount: 0.042, side: "BUY" },
-          { time: nowTime, price: Math.round(basePrices["BTC/IDR"] * 0.9997), amount: 0.115, side: "SELL" },
-          { time: nowTime, price: Math.round(basePrices["BTC/IDR"] * 1.0002), amount: 0.018, side: "BUY" }
-        ],
         open_orders: [],
         executions: [
-          { id: "EX-1001", time: nowTime, pair: "BTC/IDR", side: "BUY", order_type: "MARKET", price: 1462000000, amount: 0.025, total_idr: 36550000, fee_idr: 73100, pnl: 0 }
+          { id: "DEMO-101", time: "15:10:02", pair: "BTC/IDR", side: "BUY", order_type: "MARKET", price: 1402000000, amount: 0.025, total_idr: 35050000, fee_idr: 70100, pnl: 0 },
+          { id: "DEMO-102", time: "15:14:28", pair: "ETH/IDR", side: "BUY", order_type: "LIMIT", price: 53100000, amount: 0.5, total_idr: 26550000, fee_idr: 26550, pnl: 0 }
         ],
         ledger: [
-          { time: nowTime, type: "CREDIT", asset: "IDR", amount: "Rp 250.000.000", balance_after: "Rp 250.000.000", note: "Saldo awal simulasi demo" }
+          { time: "15:00:00", type: "CREDIT", asset: "IDR", amount: "+Rp 250.000.000", balance_after: "Rp 250.000.000", note: "Saldo awal simulasi demo" }
         ],
         funding: [
-          { id: "DEP-000101", time: nowTime, type: "DEPOSIT", method: "Virtual Account", destination: "BCA", gross_amount: 250000000, fee: 0, net_amount: 250000000, status: "SUCCESS (DEMO)" }
+          { id: "DEP-DEMO-01", time: "15:00:00", type: "DEPOSIT", method: "Virtual Account", destination: "BCA", gross_amount: 250000000, fee: 0, net_amount: 250000000, status: "SUCCESS (DEMO)" }
         ],
         alerts: [],
         equity_curve: [
-          { v: 246500000 }, { v: 247200000 }, { v: 246800000 }, { v: 248900000 }, { v: 250400000 }, { v: 252365000 }
+          { v: 248200000 }, { v: 249100000 }, { v: 248850000 }, { v: 250400000 }, { v: 251740000 }
         ],
         security: {
           anti_phishing_code: "NUSAX-AMAN-2026",
           whitelist_only: true,
           daily_withdraw_limit: 100000000,
           whitelisted_accounts: [
-            { id: "WL-1", category: "BANK", provider: "BCA", account_no: "8830912445", holder_name: "NUSAJAYA TRADER" }
+            { id: "WL-1", category: "BANK", provider: "BCA", account_no: "8830912445", holder_name: "DEMO TRADER" }
           ],
           logs: [
-            { id: "LOG-1", time: nowTime, event: "DEMO_SESSION_INIT", status: "OK", detail: "Mode simulasi lokal aktif tanpa backend server" }
+            { id: "SEC-01", time: "15:00:00", event: "SESSION_INIT", status: "OK", detail: "Mode simulasi lokal aktif (PIN default: 123456)" }
           ]
-        },
-        latest_exec: null,
-        latest_alert: null
+        }
       };
 
-      Object.entries(basePrices).forEach(([pair, px]) => seedHistoryIfNeeded(pair, px));
+      const stEl = document.getElementById("wsStatus");
+      if (stEl) {
+        stEl.className = "status";
+        stEl.textContent = "● Demo Feed";
+      }
+      ["BTC/IDR", "ETH/IDR", "SOL/IDR", "BNB/IDR"].forEach(p => {
+        seedHistoryIfNeeded(p, state.prices[p]);
+      });
       renderAll();
+      setBootProgress(100, "Mode simulasi siap digunakan.");
 
       if (!window._demoTickTimer) {
         window._demoTickTimer = setInterval(() => {
-          if (!staticFallbackStarted || !state) return;
-          const tStr = new Date().toLocaleTimeString("id-ID");
-          Object.keys(state.prices).forEach(pair => {
-            const cur = state.prices[pair];
-            const deltaPct = (Math.random() - 0.495) * 0.0014;
-            const nextPx = Math.max(100, Math.round(cur * (1 + deltaPct)));
-            state.prices[pair] = nextPx;
-            state.orderbooks[pair] = buildDemoOrderbook(nextPx);
-            ingestTick(pair, nextPx);
-            if (pair === currentPair) {
-              state.trades.unshift({ time: tStr, price: nextPx, amount: +(Math.random() * 0.25 + 0.01).toFixed(4), side: nextPx >= cur ? "BUY" : "SELL" });
-              state.trades = state.trades.slice(0, 25);
-            }
+          if (!state || !staticFallbackStarted) return;
+          ["BTC/IDR", "ETH/IDR", "SOL/IDR", "BNB/IDR"].forEach(p => {
+            const cur = state.prices[p] || basePrices[p];
+            const driftPct = (Math.random() - 0.495) * 0.0014;
+            const nextPx = Math.max(100, Math.round(cur * (1 + driftPct)));
+            state.prices[p] = nextPx;
+            state.orderbooks[p] = mkBook(nextPx);
           });
-          let eq = state.balances.IDR || 0;
+          let eq = (state.balances.IDR || 0) + (state.locked_idr || 0);
           ["BTC", "ETH", "SOL", "BNB"].forEach(a => { eq += (state.balances[a] || 0) * (state.prices[`${a}/IDR`] || 0); });
           state.equity_curve.push({ v: Math.round(eq) });
-          state.equity_curve = state.equity_curve.slice(-60);
+          if (state.equity_curve.length > 80) state.equity_curve.shift();
           renderAll();
-        }, 1200);
+        }, 1400);
       }
     }
 
-    function activateStaticFallback(reasonText) {
+    // --- WEBSOCKET & INITIALIZATION ---
+    function connectWS() {
       if (staticFallbackStarted) return;
-      staticFallbackStarted = true;
-      const el = document.getElementById("wsStatus");
-      el.className = "status";
-      el.textContent = "● Demo Mode";
-      setBootProgress(100, reasonText || "Mode simulasi lokal siap...");
-      initStaticDemoState();
+      const st = document.getElementById("wsStatus");
+      setBootProgress(42, "Menghubungkan ke stream pasar real-time...");
+      const ws = new WebSocket(WS_URL);
+      ws.onopen = () => {
+        if (staticFallbackStarted) { ws.close(); return; }
+        st.className = "status"; st.textContent = "● Live Feed";
+        setBootProgress(78, "Memuat data historis OHLCV & SQLite...");
+        loadRealHistory(currentPair, tfSeconds);
+      };
+      ws.onmessage = (ev) => {
+        if (staticFallbackStarted) return;
+        state = JSON.parse(ev.data);
+        renderAll();
+        setBootProgress(100, "Sesi aman & tersinkronisasi.");
+      };
+      ws.onclose = () => {
+        if (staticFallbackStarted) return;
+        st.className = "status off"; st.textContent = "● Reconnecting...";
+        setTimeout(connectWS, 2000);
+      };
     }
 
-    // --- WEBSOCKET & INITIAL BOOT ---
-    function connectWs() {
-      const el = document.getElementById("wsStatus");
-      setBootProgress(45, "Menghubungkan ke stream pasar & SQLite...");
-      try {
-        const ws = new WebSocket(WS_URL);
-        ws.onopen = () => {
-          if (staticFallbackStarted) return;
-          el.className = "status";
-          el.textContent = "● Live Feed";
-          setBootProgress(100, "Terhubung ke NusaX SQLite Engine");
-        };
-        ws.onmessage = (ev) => {
-          if (staticFallbackStarted) return;
-          state = JSON.parse(ev.data);
-          renderAll();
-        };
-        ws.onclose = () => {
-          if (!state) {
-            activateStaticFallback("Backend offline — mengaktifkan mode simulasi lokal...");
-            return;
-          }
-          if (!staticFallbackStarted) {
-            el.className = "status off";
-            el.textContent = "● Reconnecting...";
-            setTimeout(connectWs, 1800);
-          }
-        };
-        ws.onerror = () => {
-          if (!state) activateStaticFallback("Mengaktifkan mode simulasi lokal...");
-        };
-      } catch (e) {
-        activateStaticFallback("Mengaktifkan mode simulasi lokal...");
-      }
-    }
+    setInterval(() => {
+      const el = document.getElementById("wibClock");
+      if (el) el.textContent = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
+    }, 1000);
 
-    setBootProgress(20, "Memuat komponen indikator & kanvas...");
-    updateInstalledCount();
-    renderObjectTree();
-    connectWs();
-
-    setTimeout(() => {
-      if (!state && !staticFallbackStarted) {
-        activateStaticFallback("Memuat data simulasi lokal...");
-      } else if (!bootCompleted) {
-        setBootProgress(100, "Selesai");
-      }
-    }, 1800);
-
-    window.addEventListener("resize", () => {
-      if (visibleBars === 55 && window.innerWidth > 640) visibleBars = 90;
-      else if (visibleBars === 90 && window.innerWidth <= 640) visibleBars = 55;
-      renderChart();
-    });
-
-    window.addEventListener("keydown", (e) => {
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.key.toLowerCase() === "l") { e.preventDefault(); lockWorkstation(); }
+      if (e.altKey && e.key.toLowerCase() === "h") { e.preventDefault(); togglePrivacyMode(); }
+      if (e.ctrlKey && e.key.toLowerCase() === "z") { e.preventDefault(); undoDrawing(); }
       if (e.key === "Escape") {
         setTool("cursor", document.querySelector('#stealthDrawDock [data-tool="cursor"]'));
         document.querySelectorAll(".modal-bg.open").forEach(m => m.classList.remove("open"));
-        document.getElementById("objTreePanel")?.classList.remove("open");
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-        undoDrawing();
-      } else if (e.altKey && e.key.toLowerCase() === "l") {
-        lockWorkstation();
-      } else if (e.altKey && e.key.toLowerCase() === "h") {
-        togglePrivacyMode();
       }
     });
+
+    window.addEventListener("resize", () => {
+      if (!state) return;
+      renderChart();
+      if (document.getElementById("pagePortfolio").style.display === "grid") drawEquityCurve();
+    });
+
+    updateInstalledCount();
+    renderObjectTree();
+    setBootProgress(18, "Menginisialisasi terminal...");
+    connectWS();
+    setTimeout(() => {
+      if (!bootCompleted && !state) {
+        initStaticDemoState();
+      }
+    }, 1500);
   </script>
 </body>
 </html>
