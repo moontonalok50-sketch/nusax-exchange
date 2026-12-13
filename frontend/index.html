@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NusaX Institutional — Pro Trading Terminal & SQLite Vault</title>
   <style>
     :root {
@@ -29,6 +29,7 @@
       min-height: 100vh;
       overflow-x: hidden;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
     .mono { font-family: 'Consolas', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
@@ -38,6 +39,13 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      min-width: 0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Bootloader Terminal Screen */
@@ -49,7 +57,7 @@
     }
     .bootloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
     .boot-card {
-      width: 420px; max-width: 92vw; padding: 24px;
+      width: 420px; max-width: 92vw; padding: 22px;
       background: #0d111a; border: 1px solid #222b3d; border-radius: 12px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.85);
     }
@@ -67,44 +75,44 @@
       background-size: 800px 100%;
       animation: shimmerMove 1.1s infinite linear;
       display: none; align-items: center; justify-content: center;
-      color: #93c5fd; font-size: 0.78rem; font-weight: 700;
+      color: #93c5fd; font-size: 0.78rem; font-weight: 700; padding: 12px; text-align: center;
     }
     .shimmer-overlay.active { display: flex; }
 
     .wrap { max-width: 1760px; margin: 0 auto; padding: 8px; display: grid; gap: 8px; }
 
     /* Top Institutional Header */
-    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; flex-wrap: wrap; gap: 8px; position: relative; z-index: 50; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; color: #fff; letter-spacing: -0.01em; }
-    .logo { width: 28px; height: 28px; border-radius: 6px; background: #2962ff; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 0.85rem; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; flex-wrap: wrap; gap: 8px; position: relative; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; color: #fff; letter-spacing: -0.01em; }
+    .logo { width: 28px; height: 28px; border-radius: 6px; background: #2962ff; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 0.85rem; flex-shrink: 0; }
 
-    .main-nav { display: flex; gap: 3px; background: var(--bg-input); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
-    .nav-tab { padding: 5px 11px; border-radius: 6px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.76rem; cursor: pointer; transition: 0.14s; }
+    .main-nav { display: flex; gap: 3px; background: var(--bg-input); padding: 3px; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; max-width: 100%; }
+    .nav-tab { padding: 6px 10px; border-radius: 6px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.74rem; cursor: pointer; transition: 0.14s; white-space: nowrap; }
     .nav-tab.active { background: #1e293b; color: #fff; border: 1px solid #334155; }
 
     .pairs { display: flex; gap: 4px; flex-wrap: wrap; }
-    .pill { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--muted); cursor: pointer; font-weight: 700; font-size: 0.74rem; }
+    .pill { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--muted); cursor: pointer; font-weight: 700; font-size: 0.73rem; }
     .pill.active { background: rgba(41,98,255,0.22); border-color: #2962ff; color: #fff; }
 
-    .ticker-stats { display: flex; gap: 14px; align-items: center; font-size: 0.74rem; }
-    .stat-item span { display: block; color: var(--muted); font-size: 0.63rem; text-transform: uppercase; }
+    .ticker-stats { display: flex; gap: 12px; align-items: center; font-size: 0.73rem; flex-wrap: wrap; }
+    .stat-item span { display: block; color: var(--muted); font-size: 0.62rem; text-transform: uppercase; }
     .stat-item strong { color: #fff; }
 
     .right-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .btn-deposit { padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(16,185,129,0.5); background: rgba(8,153,129,0.2); color: #34d399; font-weight: 700; font-size: 0.74rem; cursor: pointer; }
+    .btn-deposit { padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(16,185,129,0.5); background: rgba(8,153,129,0.2); color: #34d399; font-weight: 700; font-size: 0.73rem; cursor: pointer; }
     .btn-deposit:hover { background: #089981; color: #fff; }
-    .btn-withdraw { padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.14); color: #38bdf8; font-weight: 700; font-size: 0.74rem; cursor: pointer; }
+    .btn-withdraw { padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.14); color: #38bdf8; font-weight: 700; font-size: 0.73rem; cursor: pointer; }
     .btn-withdraw:hover { background: #0284c7; color: #fff; }
-    .icon-btn { position: relative; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: #fff; cursor: pointer; font-size: 0.78rem; }
+    .icon-btn { position: relative; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: #fff; cursor: pointer; font-size: 0.78rem; }
     .icon-btn:hover { border-color: var(--border-hi); background: #1e2636; }
     .notif-badge { position: absolute; top: -5px; right: -5px; background: #f23645; color: #fff; font-size: 0.62rem; font-weight: 700; padding: 1px 5px; border-radius: 999px; display: none; }
-    .status { font-size: 0.69rem; padding: 4px 9px; border-radius: 6px; background: rgba(8,153,129,0.15); border: 1px solid rgba(8,153,129,0.45); color: #34d399; font-weight: 700; }
+    .status { font-size: 0.69rem; padding: 5px 8px; border-radius: 6px; background: rgba(8,153,129,0.15); border: 1px solid rgba(8,153,129,0.45); color: #34d399; font-weight: 700; white-space: nowrap; }
     .status.off { background: rgba(242,54,69,0.15); border-color: rgba(242,54,69,0.45); color: #fda4af; }
 
     /* Floating Glass Accents ONLY for Drawers, Modals & Toasts */
     .notif-panel {
-      position: fixed; top: 56px; right: 16px; width: 370px; max-width: 92vw; max-height: 420px; overflow-y: auto;
-      background: rgba(18, 22, 31, 0.92); backdrop-filter: blur(16px); border: 1px solid #2e384f;
+      position: fixed; top: 58px; right: 12px; width: 370px; max-width: 94vw; max-height: 420px; overflow-y: auto;
+      background: rgba(18, 22, 31, 0.94); backdrop-filter: blur(16px); border: 1px solid #2e384f;
       border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.92); z-index: 99999; padding: 12px; display: none;
     }
     .notif-panel.open { display: block; }
@@ -114,96 +122,96 @@
     .grid-main { display: grid; grid-template-columns: 1fr 265px 305px; gap: 8px; }
     @media (max-width: 1240px) { .grid-main { grid-template-columns: 1fr; } }
 
-    .sc-shell { display: flex; flex-direction: column; overflow: hidden; height: 660px; background: #0d1118; border: 1px solid var(--border); border-radius: 10px; }
+    .sc-shell { display: flex; flex-direction: column; overflow: hidden; height: 660px; background: #0d1118; border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
     .sc-shell.fullscreen { position: fixed; inset: 6px; height: auto; z-index: 9990; }
 
-    .sc-top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px; padding: 5px 8px; border-bottom: 1px solid var(--border); background: var(--bg-panel); }
-    .sc-group { display: flex; align-items: center; gap: 2px; position: relative; }
+    .sc-top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; padding: 5px 8px; border-bottom: 1px solid var(--border); background: var(--bg-panel); }
+    .sc-group { display: flex; align-items: center; gap: 2px; position: relative; flex-wrap: wrap; }
     .sc-divider { width: 1px; height: 16px; background: var(--border); margin: 0 3px; }
-    .sc-btn { padding: 4px 7px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 0.72rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .sc-btn { padding: 5px 7px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 0.72rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
     .sc-btn:hover { background: var(--bg-elevated); color: #fff; }
     .sc-btn.active { background: rgba(41,98,255,0.22); color: #60a5fa; border-color: rgba(41,98,255,0.4); }
 
-    .sc-body { display: flex; flex: 1; position: relative; height: calc(100% - 64px); width: 100%; }
-    .charts-split-wrap { display: grid; grid-template-columns: 1fr; flex: 1; height: 100%; width: 100%; }
+    .sc-body { display: flex; flex: 1; position: relative; height: calc(100% - 64px); width: 100%; min-height: 0; }
+    .charts-split-wrap { display: grid; grid-template-columns: 1fr; flex: 1; height: 100%; width: 100%; min-width: 0; }
     .charts-split-wrap.split-2 { grid-template-columns: 1fr 1fr; }
-    .canvas-wrap { flex: 1; position: relative; background: #0d1118; overflow: hidden; height: 100%; width: 100%; }
-    .sub-chart-pane { display: none; position: relative; border-left: 1px solid var(--border); background: #0d1118; height: 100%; overflow: hidden; }
+    .canvas-wrap { flex: 1; position: relative; background: #0d1118; overflow: hidden; height: 100%; width: 100%; min-width: 0; }
+    .sub-chart-pane { display: none; position: relative; border-left: 1px solid var(--border); background: #0d1118; height: 100%; overflow: hidden; min-width: 0; }
     .charts-split-wrap.split-2 .sub-chart-pane { display: block; }
-    canvas#scCanvas, canvas#scCanvas2 { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    canvas#scCanvas, canvas#scCanvas2 { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
 
     /* Drawing Dock + Object Tree */
-    .stealth-left-toggle { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); z-index: 12; width: 22px; height: 42px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; cursor: pointer; display: grid; place-items: center; }
+    .stealth-left-toggle { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); z-index: 12; width: 24px; height: 44px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; cursor: pointer; display: grid; place-items: center; }
     .stealth-left-toggle:hover, .stealth-left-toggle.open { border-color: #38bdf8; color: #fff; }
-    .stealth-draw-dock { position: absolute; left: 32px; top: 50%; transform: translateY(-50%); z-index: 11; display: none; flex-direction: column; gap: 3px; padding: 5px; background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,0.8); }
+    .stealth-draw-dock { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); z-index: 11; display: none; flex-direction: column; gap: 3px; padding: 5px; background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,0.8); max-height: 92%; overflow-y: auto; }
     .stealth-draw-dock.open { display: flex; }
-    .tool-btn { width: 26px; height: 24px; border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; display: grid; place-items: center; font-size: 0.78rem; }
+    .tool-btn { width: 28px; height: 26px; border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; display: grid; place-items: center; font-size: 0.78rem; flex-shrink: 0; }
     .tool-btn:hover { background: var(--bg-elevated); color: #fff; }
     .tool-btn.active { background: rgba(41,98,255,0.3); color: #60a5fa; border-color: rgba(41,98,255,0.5); }
 
     .obj-tree-panel {
-      position: absolute; left: 72px; top: 50%; transform: translateY(-50%); z-index: 12;
-      width: 220px; max-height: 270px; overflow-y: auto; display: none;
+      position: absolute; left: 70px; top: 50%; transform: translateY(-50%); z-index: 12;
+      width: 210px; max-width: calc(100% - 82px); max-height: 250px; overflow-y: auto; display: none;
       background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 8px; padding: 8px;
       box-shadow: 0 12px 28px rgba(0,0,0,0.85); font-size: 0.72rem;
     }
     .obj-tree-panel.open { display: block; }
     .obj-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--border); }
 
-    .sc-bottom-bar { height: 26px; border-top: 1px solid var(--border); background: var(--bg-panel); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 0.7rem; }
-    .sc-range-btn { padding: 2px 7px; border-radius: 4px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.7rem; }
+    .sc-bottom-bar { min-height: 28px; border-top: 1px solid var(--border); background: var(--bg-panel); display: flex; align-items: center; justify-content: space-between; padding: 3px 8px; font-size: 0.69rem; flex-wrap: wrap; gap: 4px; }
+    .sc-range-btn { padding: 3px 6px; border-radius: 4px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.68rem; }
     .sc-range-btn:hover { color: #fff; background: var(--bg-elevated); }
-    .sc-scale-toggle { padding: 1px 6px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; font-size: 0.68rem; }
+    .sc-scale-toggle { padding: 2px 6px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; font-size: 0.68rem; }
     .sc-scale-toggle.active { color: #60a5fa; background: rgba(41,98,255,0.2); border-color: rgba(41,98,255,0.4); }
 
-    .sc-legend { position: absolute; top: 8px; left: 10px; z-index: 6; display: flex; flex-direction: column; gap: 3px; font-size: 0.7rem; pointer-events: none; max-width: calc(100% - 105px); }
-    .legend-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: rgba(13, 17, 24, 0.9); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border); }
-    .ind-pill-row { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; background: rgba(13, 17, 24, 0.9); border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; font-size: 0.67rem; width: fit-content; }
-    .ind-act { cursor: pointer; opacity: 0.8; padding: 0 3px; border-radius: 3px; }
+    .sc-legend { position: absolute; top: 8px; left: 34px; z-index: 6; display: flex; flex-direction: column; gap: 3px; font-size: 0.68rem; pointer-events: none; max-width: calc(100% - 122px); }
+    .legend-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: rgba(13, 17, 24, 0.9); padding: 3px 7px; border-radius: 4px; border: 1px solid var(--border); }
+    .ind-pill-row { display: inline-flex; align-items: center; gap: 5px; pointer-events: auto; background: rgba(13, 17, 24, 0.9); border: 1px solid var(--border); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ind-act { cursor: pointer; opacity: 0.85; padding: 0 2px; border-radius: 3px; }
     .ind-act:hover { opacity: 1; background: var(--bg-elevated); color: #fff; }
 
     /* Draggable Position, TP & SL Tags */
     .chart-line-tag {
-      position: absolute; left: 12px; z-index: 9; display: none; align-items: center; gap: 5px;
-      background: #141923; border-radius: 4px; padding: 2px 7px;
-      font-size: 0.67rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.75);
+      position: absolute; left: 34px; z-index: 9; display: none; align-items: center; gap: 4px; flex-wrap: wrap;
+      background: #141923; border-radius: 4px; padding: 2px 6px; max-width: calc(100% - 122px);
+      font-size: 0.64rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.75);
       transform: translateY(-50%);
     }
     .chart-pos-tag { border: 1px solid #2962ff; }
     .chart-tp-tag { border: 1px solid #10b981; cursor: ns-resize; }
     .chart-sl-tag { border: 1px solid #f23645; cursor: ns-resize; }
-    .chart-pos-btn { background: rgba(41,98,255,0.22); color: #93c5fd; border: 1px solid rgba(41,98,255,0.45); border-radius: 3px; padding: 1px 5px; cursor: pointer; font-weight: 700; font-size: 0.63rem; }
+    .chart-pos-btn { background: rgba(41,98,255,0.22); color: #93c5fd; border: 1px solid rgba(41,98,255,0.45); border-radius: 3px; padding: 1px 5px; cursor: pointer; font-weight: 700; font-size: 0.62rem; }
     .chart-pos-btn:hover { background: #2962ff; color: #fff; }
-    .chart-pos-close { background: #f23645; color: #fff; border: none; border-radius: 3px; padding: 1px 5px; cursor: pointer; font-weight: 700; font-size: 0.63rem; }
+    .chart-pos-close { background: #f23645; color: #fff; border: none; border-radius: 3px; padding: 1px 5px; cursor: pointer; font-weight: 700; font-size: 0.62rem; }
 
     /* Modals */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.76); z-index: 99990; display: none; place-items: center; backdrop-filter: blur(4px); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.76); z-index: 99990; display: none; place-items: center; backdrop-filter: blur(4px); padding: 10px; }
     .modal-bg.open { display: grid; }
-    .sc-modal { width: 570px; max-width: 95vw; background: rgba(18, 22, 31, 0.96); backdrop-filter: blur(18px); border: 1px solid var(--border-hi); border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.92); overflow: hidden; }
-    .sc-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 700; color: #fff; font-size: 0.9rem; }
-    .phishing-bar { background: rgba(41,98,255,0.14); border-bottom: 1px solid rgba(41,98,255,0.3); padding: 6px 16px; font-size: 0.72rem; color: #93c5fd; display: flex; justify-content: space-between; align-items: center; }
-    .modal-tabs { display: flex; gap: 6px; padding: 8px 14px; background: var(--bg-input); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .m-tab { padding: 5px 11px; border-radius: 5px; border: none; background: transparent; color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .sc-modal { width: 570px; max-width: 96vw; max-height: 90vh; overflow-y: auto; background: rgba(18, 22, 31, 0.97); backdrop-filter: blur(18px); border: 1px solid var(--border-hi); border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.92); }
+    .sc-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 700; color: #fff; font-size: 0.88rem; position: sticky; top: 0; background: #12161f; z-index: 5; }
+    .phishing-bar { background: rgba(41,98,255,0.14); border-bottom: 1px solid rgba(41,98,255,0.3); padding: 6px 14px; font-size: 0.72rem; color: #93c5fd; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .modal-tabs { display: flex; gap: 6px; padding: 8px 12px; background: var(--bg-input); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .m-tab { padding: 5px 10px; border-radius: 5px; border: none; background: transparent; color: var(--muted); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
     .m-tab.active { background: #2962ff; color: #fff; }
-    .sc-search { width: 100%; padding: 9px 14px; background: var(--bg-input); border: none; border-bottom: 1px solid var(--border); color: #fff; font-size: 0.83rem; outline: none; }
-    .sc-ind-list { max-height: 340px; overflow-y: auto; padding: 8px; }
-    .sc-ind-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.79rem; margin-bottom: 3px; border: 1px solid transparent; }
+    .sc-search { width: 100%; padding: 9px 14px; background: var(--bg-input); border: none; border-bottom: 1px solid var(--border); color: #fff; font-size: 0.82rem; outline: none; }
+    .sc-ind-list { max-height: 300px; overflow-y: auto; padding: 8px; }
+    .sc-ind-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; margin-bottom: 3px; border: 1px solid transparent; gap: 8px; }
     .sc-ind-item:hover { background: rgba(41,98,255,0.16); border-color: rgba(41,98,255,0.35); }
     .cat-bar { display: flex; gap: 5px; padding: 7px 12px; background: var(--bg-panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .cat-chip { padding: 3px 9px; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.7rem; cursor: pointer; font-weight: 600; }
+    .cat-chip { padding: 4px 8px; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.69rem; cursor: pointer; font-weight: 600; }
     .cat-chip.active { background: rgba(56,189,248,0.18); border-color: #38bdf8; color: #fff; }
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
     .form-grp label { display: block; font-size: 0.71rem; color: var(--muted); margin-bottom: 4px; }
     .form-grp input, .form-grp select { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-hi); background: var(--bg-input); color: #fff; font-size: 0.82rem; outline: none; }
 
-    .pay-box { margin: 0 14px 14px; padding: 12px; border-radius: 8px; background: var(--bg-input); border: 1px dashed #38bdf8; }
+    .pay-box { margin: 0 12px 12px; padding: 12px; border-radius: 8px; background: var(--bg-input); border: 1px dashed #38bdf8; }
     .qris-mock { width: 96px; height: 96px; margin: 8px auto; background: #fff; padding: 6px; border-radius: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
     .qris-cell { background: #0f172a; border-radius: 1px; }
 
     /* Order Book, Order Ticket & AI Screener */
     .card { padding: 11px; }
-    .card-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .card-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 6px; flex-wrap: wrap; }
     .ob-head { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); padding: 0 6px 4px; }
     .ob-row { display: flex; justify-content: space-between; padding: 3px 6px; font-size: 0.76rem; border-radius: 3px; cursor: pointer; position: relative; overflow: hidden; margin-bottom: 1px; }
     .ob-row:hover { background: var(--bg-elevated); }
@@ -211,21 +219,21 @@
     .ob-row span { position: relative; z-index: 1; }
     .ask { color: var(--red); }
     .bid { color: #10b981; }
-    .ob-mid { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; margin: 5px 0; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); font-weight: 700; font-size: 0.88rem; color: #fff; }
+    .ob-mid { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; margin: 5px 0; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); font-weight: 700; font-size: 0.86rem; color: #fff; }
 
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
-    .tab-btn { padding: 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn { padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--muted); font-weight: 700; cursor: pointer; }
     .tab-btn.buy.active { background: rgba(8,153,129,0.24); border-color: #10b981; color: #fff; }
     .tab-btn.sell.active { background: rgba(242,54,69,0.24); border-color: var(--red); color: #fff; }
 
     .field { margin-bottom: 7px; }
-    .field label { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; }
-    .field input, .field select { width: 100%; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--border-hi); background: var(--bg-input); color: #fff; font-size: 0.83rem; outline: none; }
+    .field label { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; gap: 6px; }
+    .field input, .field select { width: 100%; padding: 8px 9px; border-radius: 6px; border: 1px solid var(--border-hi); background: var(--bg-input); color: #fff; font-size: 0.83rem; outline: none; }
     .pct-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
-    .pct-btn { padding: 4px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--muted); cursor: pointer; font-size: 0.69rem; font-weight: 600; }
+    .pct-btn { padding: 6px 4px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--muted); cursor: pointer; font-size: 0.7rem; font-weight: 600; }
     .pct-btn:hover { color: #fff; border-color: #38bdf8; }
     .est-box { display: flex; flex-direction: column; gap: 3px; font-size: 0.73rem; color: var(--muted); margin-bottom: 8px; padding: 6px 8px; border-radius: 6px; background: var(--bg-input); border: 1px solid var(--border); }
-    .submit-btn { width: 100%; padding: 9px; border: none; border-radius: 7px; font-weight: 700; font-size: 0.86rem; cursor: pointer; color: #fff; }
+    .submit-btn { width: 100%; padding: 10px; border: none; border-radius: 7px; font-weight: 700; font-size: 0.86rem; cursor: pointer; color: #fff; }
     .submit-btn.buy { background: #089981; }
     .submit-btn.buy:hover { background: #059669; }
     .submit-btn.sell { background: #f23645; }
@@ -242,18 +250,18 @@
 
     .grid-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 1000px) { .grid-bottom { grid-template-columns: 1fr; } }
-    table { width: 100%; border-collapse: collapse; font-size: 0.73rem; }
-    th, td { text-align: left; padding: 6px 5px; border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; min-width: 520px; }
+    th, td { text-align: left; padding: 6px 5px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th { color: var(--muted); font-weight: 600; }
-    .cancel-btn { padding: 2px 7px; border-radius: 4px; border: 1px solid var(--red); background: rgba(242,54,69,0.14); color: #fda4af; cursor: pointer; font-size: 0.68rem; }
+    .cancel-btn { padding: 3px 7px; border-radius: 4px; border: 1px solid var(--red); background: rgba(242,54,69,0.14); color: #fda4af; cursor: pointer; font-size: 0.68rem; }
 
     /* Sub-pages */
     .sub-page { display: none; gap: 10px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi-card { padding: 13px; }
-    .kpi-card span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
-    .kpi-card strong { font-size: 1.08rem; color: #fff; }
+    .kpi-card { padding: 11px; }
+    .kpi-card span { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .kpi-card strong { font-size: 1rem; color: #fff; }
 
     .badge-side { padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 0.67rem; }
     .badge-buy { background: rgba(8,153,129,0.2); color: #34d399; }
@@ -263,9 +271,35 @@
     .tpsl-box.tp { border-color: rgba(16,185,129,0.45); }
     .tpsl-box.sl { border-color: rgba(242,54,69,0.45); }
 
-    .lock-overlay { position: fixed; inset: 0; background: rgba(6, 9, 15, 0.96); backdrop-filter: blur(14px); z-index: 999999; display: none; place-items: center; }
+    .lock-overlay { position: fixed; inset: 0; background: rgba(6, 9, 15, 0.96); backdrop-filter: blur(14px); z-index: 999999; display: none; place-items: center; padding: 12px; }
     .lock-overlay.open { display: grid; }
-    .exec-toast { position: fixed; top: 58px; right: 16px; width: 355px; padding: 11px 14px; border-radius: 10px; background: rgba(18, 22, 31, 0.95); backdrop-filter: blur(14px); border-left: 4px solid #089981; border: 1px solid var(--border-hi); color: #fff; z-index: 99998; display: none; box-shadow: 0 18px 42px rgba(0,0,0,0.85); }
+    .exec-toast { position: fixed; top: 58px; right: 12px; left: 12px; max-width: 370px; margin-left: auto; padding: 10px 13px; border-radius: 10px; background: rgba(18, 22, 31, 0.96); backdrop-filter: blur(14px); border-left: 4px solid #089981; border: 1px solid var(--border-hi); color: #fff; z-index: 99998; display: none; box-shadow: 0 18px 42px rgba(0,0,0,0.85); }
+
+    /* Mobile-First Refinements for Phones (<= 640px) */
+    @media (max-width: 640px) {
+      .wrap { padding: 6px; gap: 6px; }
+      .topbar { padding: 7px 8px; gap: 6px; }
+      .brand { font-size: 0.85rem; }
+      .ticker-stats { width: 100%; justify-content: space-between; gap: 6px; padding: 4px 6px; background: var(--bg-input); border-radius: 7px; border: 1px solid var(--border); }
+      .stat-item strong { font-size: 0.76rem; }
+      .right-tools { width: 100%; justify-content: space-between; gap: 4px; }
+      .btn-deposit, .btn-withdraw { flex: 1; text-align: center; padding: 6px 6px; font-size: 0.7rem; }
+
+      .sc-shell { height: 390px; }
+      .sc-top-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; justify-content: flex-start; gap: 4px; padding: 5px 6px; }
+      .sc-group { flex-wrap: nowrap; flex-shrink: 0; }
+      .sc-btn { padding: 6px 7px; font-size: 0.7rem; }
+      .sc-body { height: calc(100% - 72px); }
+
+      .sc-legend { left: 32px; top: 6px; max-width: calc(100% - 104px); font-size: 0.62rem; }
+      .legend-line { padding: 2px 5px; gap: 4px; }
+      .ind-pill-row { font-size: 0.6rem; padding: 1px 5px; }
+      .chart-line-tag { left: 32px; max-width: calc(100% - 104px); font-size: 0.6rem; padding: 2px 5px; }
+
+      .form-grid { grid-template-columns: 1fr; gap: 8px; padding: 10px; }
+      #tpslQuickWrap > div:first-child { grid-template-columns: 1fr 1fr !important; }
+      #tpslQuickWrap > div:first-child > div:last-child { grid-column: span 2; }
+    }
   </style>
 </head>
 <body>
@@ -447,14 +481,14 @@
           </div>
 
           <div class="sc-bottom-bar mono">
-            <div style="display:flex;gap:4px;align-items:center;">
-              <button class="sc-range-btn" onclick="setVisibleBars(40)">Zoom Dekat</button>
+            <div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;">
+              <button class="sc-range-btn" onclick="setVisibleBars(40)">Dekat</button>
               <button class="sc-range-btn" onclick="setVisibleBars(90)">Normal</button>
               <button class="sc-range-btn" onclick="setVisibleBars(180)">Lebar</button>
-              <button class="sc-range-btn" onclick="setVisibleBars(320)">Maksimal</button>
-              <span id="ohlcvBadge" style="color:#38bdf8;margin-left:8px;">OHLCV: Ready</span>
+              <button class="sc-range-btn" onclick="setVisibleBars(320)">Maks</button>
+              <span id="ohlcvBadge" style="color:#38bdf8;margin-left:4px;">OHLCV: Ready</span>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:6px;align-items:center;">
               <span id="wibClock" style="color:var(--muted);">00:00:00 (UTC+7)</span>
               <span style="color:var(--border);">|</span>
               <button class="sc-scale-toggle" id="btnScalePct" onclick="toggleScaleMode('pct')">%</button>
@@ -484,7 +518,7 @@
           </div>
           <div id="obTapeView" style="display:none;">
             <div class="ob-head"><span>Waktu</span><span>Harga</span><span>Jumlah</span></div>
-            <div id="liveTapeBox" style="max-height:550px;overflow-y:auto;"></div>
+            <div id="liveTapeBox" style="max-height:260px;overflow-y:auto;"></div>
           </div>
         </div>
 
@@ -522,21 +556,21 @@
               <div style="display:grid;grid-template-columns:1fr 1fr 78px;gap:5px;">
                 <div class="field" style="margin:0;">
                   <label style="color:#34d399;">TP (IDR)</label>
-                  <input type="number" id="orderTpInput" class="mono" placeholder="Target" style="padding:4px 6px;font-size:0.76rem;" oninput="updateOrderTpSlPreview()" />
+                  <input type="number" id="orderTpInput" class="mono" placeholder="Target" style="padding:6px 6px;font-size:0.76rem;" oninput="updateOrderTpSlPreview()" />
                 </div>
                 <div class="field" style="margin:0;">
                   <label style="color:#fda4af;">SL (IDR)</label>
-                  <input type="number" id="orderSlInput" class="mono" placeholder="Batas" style="padding:4px 6px;font-size:0.76rem;" oninput="updateOrderTpSlPreview()" />
+                  <input type="number" id="orderSlInput" class="mono" placeholder="Batas" style="padding:6px 6px;font-size:0.76rem;" oninput="updateOrderTpSlPreview()" />
                 </div>
                 <div class="field" style="margin:0;">
                   <label style="color:#fbbf24;">Trail %</label>
-                  <input type="number" id="orderTrailInput" class="mono" step="0.1" placeholder="1.5" style="padding:4px 6px;font-size:0.76rem;" oninput="updateOrderTpSlPreview()" />
+                  <input type="number" id="orderTrailInput" class="mono" step="0.1" placeholder="1.5" style="padding:6px 6px;font-size:0.76rem;" oninput="updateOrderTpSlPreview()" />
                 </div>
               </div>
               <div style="display:flex;gap:4px;margin-top:5px;">
-                <button class="pct-btn" style="flex:1;font-size:0.63rem;" onclick="applyOrderTpPct(0.02)">TP +2%</button>
-                <button class="pct-btn" style="flex:1;font-size:0.63rem;" onclick="applyOrderSlPct(0.015)">SL -1.5%</button>
-                <button class="pct-btn" style="flex:1;font-size:0.63rem;" onclick="document.getElementById('orderTrailInput').value='1.5';updateOrderTpSlPreview();">Trail 1.5%</button>
+                <button class="pct-btn" style="flex:1;font-size:0.65rem;" onclick="applyOrderTpPct(0.02)">TP +2%</button>
+                <button class="pct-btn" style="flex:1;font-size:0.65rem;" onclick="applyOrderSlPct(0.015)">SL -1.5%</button>
+                <button class="pct-btn" style="flex:1;font-size:0.65rem;" onclick="document.getElementById('orderTrailInput').value='1.5';updateOrderTpSlPreview();">Trail 1.5%</button>
               </div>
               <div id="orderTpSlHint" class="mono" style="font-size:0.66rem;color:#94a3b8;margin-top:4px;display:none;"></div>
             </div>
@@ -565,25 +599,29 @@
       <section class="grid-bottom">
         <div class="panel card">
           <div class="card-title"><span>Open Limit Orders (Persisten SQLite)</span><span id="openCount">0 Aktif</span></div>
-          <table>
-            <thead><tr><th>Waktu</th><th>Pair</th><th>Side</th><th>Target</th><th>Jumlah</th><th>OCO TP/SL/Trail</th><th>Aksi</th></tr></thead>
-            <tbody id="openOrdersBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waktu</th><th>Pair</th><th>Side</th><th>Target</th><th>Jumlah</th><th>OCO TP/SL/Trail</th><th>Aksi</th></tr></thead>
+              <tbody id="openOrdersBody"></tbody>
+            </table>
+          </div>
         </div>
         <div class="panel card">
           <div class="card-title"><span>Posisi Tereksekusi Terakhir</span><span style="color:#60a5fa;cursor:pointer;" onclick="switchPage('portfolio')">Lihat Semua →</span></div>
-          <table>
-            <thead><tr><th>Waktu</th><th>Pair</th><th>Side</th><th>Tipe</th><th>Harga</th><th>Fee</th><th>PnL</th></tr></thead>
-            <tbody id="recentExecBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waktu</th><th>Pair</th><th>Side</th><th>Tipe</th><th>Harga</th><th>Fee</th><th>PnL</th></tr></thead>
+              <tbody id="recentExecBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>
 
     <!-- PAGE 2: PORTFOLIO -->
     <div id="pagePortfolio" class="sub-page">
-      <div class="panel" style="padding:10px 14px;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.08);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div style="font-size:0.75rem;color:#fde68a;line-height:1.4;">
+      <div class="panel" style="padding:10px 12px;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.08);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:0.74rem;color:#fde68a;line-height:1.4;">
           <strong>⚠️ MODE SIMULASI / DEMO:</strong> Seluruh saldo IDR, kepemilikan aset, PnL, dan kurva ekuitas di halaman Portofolio ini hanya <strong>simulasi lokal</strong> menggunakan database SQLite (<code>nusax_data.db</code>) dan bukan dana atau aset sungguhan.
         </div>
         <span class="mono" style="font-size:0.68rem;padding:3px 8px;border-radius:5px;background:rgba(245,158,11,0.2);color:#fbbf24;font-weight:700;">SIMULASI SAJA</span>
@@ -598,12 +636,12 @@
 
       <div class="panel card">
         <div class="card-title">
-          <span>📈 Kurva Pertumbuhan Ekuitas Portofolio (Tersimpan di SQLite)</span>
-          <div style="display:flex;gap:6px;">
-            <button class="sc-btn" style="border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;" onclick="exportCsvStatement()">📥 Export CSV</button>
+          <span>📈 Kurva Pertumbuhan Ekuitas Portofolio</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="sc-btn" style="border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;" onclick="exportCsvStatement()">📥 CSV</button>
             <button class="btn-deposit" onclick="openDepositModal()">+ Deposit</button>
             <button class="btn-withdraw" onclick="openWithdrawModal()">↑ Tarik Dana</button>
-            <button class="sc-btn" style="border:1px solid var(--border);" onclick="resetDemo()">⟲ Reset Demo</button>
+            <button class="sc-btn" style="border:1px solid var(--border);" onclick="resetDemo()">⟲ Reset</button>
           </div>
         </div>
         <div style="height:135px;width:100%;"><canvas id="equityCanvas" style="width:100%;height:100%;display:block;"></canvas></div>
@@ -611,34 +649,42 @@
 
       <div class="panel card">
         <div class="card-title"><span>Kepemilikan Aset, OCO TP/SL & Trailing Stop</span><span>SQLite Live</span></div>
-        <table>
-          <thead><tr><th>Aset</th><th>Unit</th><th>Avg Buy</th><th>Harga Pasar</th><th>TP / SL / Trailing</th><th>Nilai</th><th>Unrealized</th><th>Realized</th><th>Aksi</th></tr></thead>
-          <tbody id="pfHoldingsBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Aset</th><th>Unit</th><th>Avg Buy</th><th>Harga Pasar</th><th>TP / SL / Trailing</th><th>Nilai</th><th>Unrealized</th><th>Realized</th><th>Aksi</th></tr></thead>
+            <tbody id="pfHoldingsBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="panel card">
         <div class="card-title"><span>💳 Riwayat Deposit & Tarik Dana (Simulasi Demo)</span><span id="fundingCount">0 Transaksi</span></div>
-        <table>
-          <thead><tr><th>ID</th><th>Waktu</th><th>Jenis</th><th>Metode</th><th>Tujuan / VA</th><th>Nominal</th><th>Biaya</th><th>Bersih</th><th>Status</th></tr></thead>
-          <tbody id="pfFundingBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Waktu</th><th>Jenis</th><th>Metode</th><th>Tujuan / VA</th><th>Nominal</th><th>Biaya</th><th>Bersih</th><th>Status</th></tr></thead>
+            <tbody id="pfFundingBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="grid-bottom">
         <div class="panel card">
           <div class="card-title"><span>Riwayat Eksekusi Trading</span><span id="execTotalCount">0 Transaksi</span></div>
-          <table>
-            <thead><tr><th>Waktu</th><th>Pair</th><th>Side</th><th>Tipe</th><th>Harga</th><th>Jumlah</th><th>Fee</th><th>PnL</th></tr></thead>
-            <tbody id="pfHistoryBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waktu</th><th>Pair</th><th>Side</th><th>Tipe</th><th>Harga</th><th>Jumlah</th><th>Fee</th><th>PnL</th></tr></thead>
+              <tbody id="pfHistoryBody"></tbody>
+            </table>
+          </div>
         </div>
         <div class="panel card">
           <div class="card-title"><span>Jurnal Mutasi Saldo</span><span>Audit</span></div>
-          <table>
-            <thead><tr><th>Waktu</th><th>Jurnal</th><th>Aset</th><th>Jumlah</th><th>Saldo Akhir</th><th>Keterangan</th></tr></thead>
-            <tbody id="pfLedgerBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waktu</th><th>Jurnal</th><th>Aset</th><th>Jumlah</th><th>Saldo Akhir</th><th>Keterangan</th></tr></thead>
+              <tbody id="pfLedgerBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -646,7 +692,7 @@
     <!-- PAGE 3: SECURITY -->
     <div id="pageSecurity" class="sub-page">
       <div class="kpi-grid mono" style="grid-template-columns:repeat(4,1fr);">
-        <div class="panel kpi-card"><span>Integritas Request</span><strong style="color:#10b981;">🔐 HMAC-SHA256 + NONCE</strong></div>
+        <div class="panel kpi-card"><span>Integritas Request</span><strong style="color:#10b981;">🔐 HMAC-SHA256</strong></div>
         <div class="panel kpi-card"><span>Anti-Phishing</span><strong id="secAntiPhishing" style="color:#38bdf8;">-</strong></div>
         <div class="panel kpi-card"><span>Whitelist Guard</span><strong id="secWhitelistStatus" style="color:#10b981;">AKTIF</strong></div>
         <div class="panel kpi-card"><span>Limit Harian</span><strong id="secDailyLimit">Rp 0</strong></div>
@@ -654,21 +700,21 @@
 
       <div class="grid-bottom">
         <div class="panel card">
-          <div class="card-title"><span>🔐 Ubah PIN Transaksi (Default: 123456)</span><span>PBKDF2 180k Iterasi</span></div>
+          <div class="card-title"><span>🔐 Ubah PIN Transaksi (Default: 123456)</span><span>PBKDF2 180k</span></div>
           <div class="form-grid">
             <div class="form-grp"><label>PIN Lama (6 Digit)</label><input type="password" id="secOldPin" maxlength="6" placeholder="123456" /></div>
             <div class="form-grp"><label>PIN Baru (6 Digit)</label><input type="password" id="secNewPin" maxlength="6" placeholder="••••••" /></div>
           </div>
-          <div style="padding:0 14px 12px;"><button class="submit-btn accent" onclick="submitChangePin()">Perbarui PIN</button></div>
+          <div style="padding:0 12px 12px;"><button class="submit-btn accent" onclick="submitChangePin()">Perbarui PIN</button></div>
 
-          <div class="card-title" style="padding:0 14px;"><span>🛡️ Anti-Phishing & Batas Penarikan</span></div>
+          <div class="card-title" style="padding:0 12px;"><span>🛡️ Anti-Phishing & Batas Penarikan</span></div>
           <div class="form-grid">
             <div class="form-grp"><label>Kode Anti-Phishing</label><input type="text" id="secSetPhishing" /></div>
             <div class="form-grp"><label>Limit Penarikan Harian (IDR)</label><input type="number" id="secSetLimit" /></div>
             <div class="form-grp"><label>Wajib Rekening Whitelist</label><select id="secSetWhitelistOnly"><option value="true">Ya (Aktif)</option><option value="false">Tidak</option></select></div>
             <div class="form-grp"><label>Konfirmasi PIN</label><input type="password" id="secSetPin" maxlength="6" placeholder="••••••" /></div>
           </div>
-          <div style="padding:0 14px 12px;"><button class="submit-btn buy" onclick="submitSecuritySettings()">Simpan Kebijakan</button></div>
+          <div style="padding:0 12px 12px;"><button class="submit-btn buy" onclick="submitSecuritySettings()">Simpan Kebijakan</button></div>
         </div>
 
         <div class="panel card">
@@ -679,11 +725,11 @@
             <div class="form-grp"><label>Nomor Rekening</label><input type="text" id="secWhitelistAcc" placeholder="8830912445" /></div>
             <div class="form-grp"><label>Nama Pemilik</label><input type="text" id="secWhitelistName" placeholder="NAMA SESUAI REKENING" /></div>
           </div>
-          <div style="display:flex;gap:8px;padding:0 14px 12px;">
+          <div style="display:flex;gap:8px;padding:0 12px 12px;flex-wrap:wrap;">
             <input type="password" id="secWhitelistPin" maxlength="6" placeholder="PIN 6 Digit" style="width:130px;padding:8px;border-radius:6px;border:1px solid var(--border-hi);background:var(--bg-input);color:#fff;" />
-            <button class="submit-btn accent" onclick="submitAddWhitelist()">+ Tambah Rekening</button>
+            <button class="submit-btn accent" style="flex:1;min-width:160px;" onclick="submitAddWhitelist()">+ Tambah Rekening</button>
           </div>
-          <div style="padding:0 14px 12px;">
+          <div class="table-wrap" style="padding:0 12px 12px;">
             <table>
               <thead><tr><th>Bank</th><th>No. Rekening</th><th>Atas Nama</th><th>Aksi</th></tr></thead>
               <tbody id="secWhitelistBody"></tbody>
@@ -694,10 +740,12 @@
 
       <div class="panel card">
         <div class="card-title"><span>📋 Log Audit Keamanan & Anti-Replay</span></div>
-        <table>
-          <thead><tr><th>ID</th><th>Waktu</th><th>Aktivitas</th><th>Status</th><th>Detail</th></tr></thead>
-          <tbody id="secLogsBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Waktu</th><th>Aktivitas</th><th>Status</th><th>Detail</th></tr></thead>
+            <tbody id="secLogsBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -725,11 +773,11 @@
       </div>
 
       <div id="indViewLibrary">
-        <input type="text" class="sc-search" id="indSearchInput" placeholder="Cari indikator (EMA, Bollinger, MACD, RSI, Ichimoku, Supertrend, CCI, ADX...)" oninput="renderIndLibrary()" />
+        <input type="text" class="sc-search" id="indSearchInput" placeholder="Cari indikator (EMA, Bollinger, MACD, RSI, Ichimoku, Supertrend...)" oninput="renderIndLibrary()" />
         <div class="cat-bar" id="indCatBar">
           <button class="cat-chip active" data-cat="ALL" onclick="setIndCategory('ALL', this)">Semua</button>
-          <button class="cat-chip" data-cat="TREND" onclick="setIndCategory('TREND', this)">Trend / Overlay</button>
-          <button class="cat-chip" data-cat="OSC" onclick="setIndCategory('OSC', this)">Momentum / Oscillator</button>
+          <button class="cat-chip" data-cat="TREND" onclick="setIndCategory('TREND', this)">Trend</button>
+          <button class="cat-chip" data-cat="OSC" onclick="setIndCategory('OSC', this)">Oscillator</button>
           <button class="cat-chip" data-cat="VOLAT" onclick="setIndCategory('VOLAT', this)">Volatilitas</button>
           <button class="cat-chip" data-cat="VOL" onclick="setIndCategory('VOL', this)">Volume</button>
         </div>
@@ -738,7 +786,7 @@
 
       <div id="indViewInstalled" style="display:none;">
         <div class="sc-ind-list" id="indInstalledList"></div>
-        <div id="indEditBox" style="display:none;padding:12px 14px;border-top:1px solid var(--border);background:var(--bg-input);">
+        <div id="indEditBox" style="display:none;padding:12px;border-top:1px solid var(--border);background:var(--bg-input);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <strong id="indEditTitle" style="color:#fff;font-size:0.81rem;">Edit Indikator</strong>
             <button class="sc-btn" onclick="document.getElementById('indEditBox').style.display='none'">Tutup</button>
@@ -748,7 +796,7 @@
         </div>
       </div>
 
-      <div id="indViewCustom" style="display:none;padding:14px;">
+      <div id="indViewCustom" style="display:none;padding:12px;">
         <div class="form-grid" style="padding:0 0 10px;">
           <div class="form-grp">
             <label>Pilih Basis Rumus Indikator</label>
@@ -760,7 +808,7 @@
           </div>
         </div>
         <div id="custIndParamsWrap" class="form-grid" style="padding:0 0 10px;"></div>
-        <div class="form-grid" style="padding:0 0 10px;grid-template-columns:1fr 1fr 1fr;">
+        <div class="form-grid" style="padding:0 0 10px;">
           <div class="form-grp">
             <label>Warna Utama</label>
             <input type="color" id="custIndColor" value="#38bdf8" style="height:36px;padding:2px;cursor:pointer;" oninput="updateCustomPreview()" />
@@ -783,7 +831,7 @@
             </select>
           </div>
         </div>
-        <div id="custIndPreview" class="mono" style="padding:8px 10px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border);font-size:0.74rem;color:#93c5fd;margin-bottom:10px;"></div>
+        <div id="custIndPreview" class="mono" style="padding:8px 10px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border);font-size:0.73rem;color:#93c5fd;margin-bottom:10px;"></div>
         <button class="submit-btn accent" onclick="addCustomIndicator()">+ Pasang Indikator Custom ke Chart</button>
       </div>
     </div>
@@ -796,21 +844,21 @@
         <span>🎯 OCO Take-Profit, Stop-Loss & Trailing Stop (<span id="tpslAssetLabel">BTC</span>)</span>
         <button class="sc-btn" onclick="closeModal('tpslModal')">✕</button>
       </div>
-      <div style="display:flex;justify-content:space-between;padding:9px 14px;background:var(--bg-input);border-bottom:1px solid var(--border);font-size:0.75rem;" class="mono">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:9px 12px;background:var(--bg-input);border-bottom:1px solid var(--border);font-size:0.74rem;" class="mono">
         <span>Entry: <strong id="tpslEntryLabel" style="color:#fff;">Rp 0</strong></span>
         <span>Market: <strong id="tpslMarkLabel" style="color:#38bdf8;">Rp 0</strong></span>
         <span>Posisi: <strong id="tpslQtyLabel" style="color:#fbbf24;">0</strong></span>
       </div>
 
-      <div style="padding:14px;display:grid;gap:11px;">
+      <div style="padding:12px;display:grid;gap:10px;">
         <div class="tpsl-box tp">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="color:#34d399;font-size:0.81rem;">🎯 Take-Profit (OCO Target Profit)</strong>
+            <strong style="color:#34d399;font-size:0.8rem;">🎯 Take-Profit (OCO Target Profit)</strong>
             <button class="sc-btn" style="color:#fda4af;font-size:0.69rem;" onclick="document.getElementById('tpslTpInput').value='';updateTpSlModalPreview();">Hapus TP</button>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+          <div style="display:grid;grid-template-columns:1fr;gap:8px;">
             <input type="number" id="tpslTpInput" class="mono" placeholder="Harga Target TP (IDR)" style="padding:8px 10px;border-radius:6px;border:1px solid var(--border-hi);background:var(--bg-panel);color:#fff;font-size:0.84rem;" oninput="updateTpSlModalPreview()" />
-            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
               <button class="pct-btn" onclick="setModalTpPct(0.01)">+1%</button>
               <button class="pct-btn" onclick="setModalTpPct(0.02)">+2%</button>
               <button class="pct-btn" onclick="setModalTpPct(0.05)">+5%</button>
@@ -822,24 +870,24 @@
 
         <div class="tpsl-box sl">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="color:#fda4af;font-size:0.81rem;">🛑 Stop-Loss & Trailing Stop (%)</strong>
+            <strong style="color:#fda4af;font-size:0.8rem;">🛑 Stop-Loss & Trailing Stop (%)</strong>
             <button class="sc-btn" style="color:#fda4af;font-size:0.69rem;" onclick="document.getElementById('tpslSlInput').value='';document.getElementById('tpslTrailInput').value='';updateTpSlModalPreview();">Hapus SL</button>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;">
+          <div style="display:grid;grid-template-columns:1fr 105px;gap:8px;">
             <input type="number" id="tpslSlInput" class="mono" placeholder="Harga Batas SL (IDR)" style="padding:8px 10px;border-radius:6px;border:1px solid var(--border-hi);background:var(--bg-panel);color:#fff;font-size:0.84rem;" oninput="updateTpSlModalPreview()" />
-            <input type="number" id="tpslTrailInput" class="mono" step="0.1" placeholder="Trailing %" style="padding:8px 10px;border-radius:6px;border:1px solid #f59e0b;background:var(--bg-panel);color:#fbbf24;font-size:0.84rem;" oninput="updateTpSlModalPreview()" />
+            <input type="number" id="tpslTrailInput" class="mono" step="0.1" placeholder="Trail %" style="padding:8px 10px;border-radius:6px;border:1px solid #f59e0b;background:var(--bg-panel);color:#fbbf24;font-size:0.84rem;" oninput="updateTpSlModalPreview()" />
           </div>
-          <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;">
-            <button class="pct-btn" onclick="setModalSlPct(0.01)">SL -1%</button>
-            <button class="pct-btn" onclick="setModalSlPct(0.02)">SL -2%</button>
-            <button class="pct-btn" onclick="setModalSlPct(0.03)">SL -3%</button>
-            <button class="pct-btn" style="color:#fbbf24;" onclick="document.getElementById('tpslTrailInput').value='1.0';updateTpSlModalPreview();">Trailing 1.0%</button>
-            <button class="pct-btn" style="color:#fbbf24;" onclick="document.getElementById('tpslTrailInput').value='2.0';updateTpSlModalPreview();">Trailing 2.0%</button>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px;">
+            <button class="pct-btn" onclick="setModalSlPct(0.01)">-1%</button>
+            <button class="pct-btn" onclick="setModalSlPct(0.02)">-2%</button>
+            <button class="pct-btn" onclick="setModalSlPct(0.03)">-3%</button>
+            <button class="pct-btn" style="color:#fbbf24;" onclick="document.getElementById('tpslTrailInput').value='1.0';updateTpSlModalPreview();">Tr 1%</button>
+            <button class="pct-btn" style="color:#fbbf24;" onclick="document.getElementById('tpslTrailInput').value='2.0';updateTpSlModalPreview();">Tr 2%</button>
           </div>
           <div id="tpslSlPreview" class="mono" style="font-size:0.73rem;color:#fda4af;margin-top:6px;">Belum diatur</div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border);font-size:0.75rem;" class="mono">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border);font-size:0.74rem;" class="mono">
           <span>Rasio Risk : Reward (OCO)</span>
           <strong id="tpslRrBadge" style="color:#38bdf8;">-</strong>
         </div>
@@ -872,8 +920,8 @@
         <div class="form-grp"><label>Target Harga (IDR)</label><input type="number" id="alertTarget" /></div>
         <div class="form-grp"><label>Catatan</label><input type="text" id="alertNote" placeholder="Breakout / Support" /></div>
       </div>
-      <div style="padding:0 14px 12px;"><button class="submit-btn accent" onclick="createPriceAlert()">+ Pasang Alert</button></div>
-      <div style="padding:0 14px 14px;max-height:200px;overflow-y:auto;">
+      <div style="padding:0 12px 12px;"><button class="submit-btn accent" onclick="createPriceAlert()">+ Pasang Alert</button></div>
+      <div class="table-wrap" style="padding:0 12px 14px;max-height:200px;overflow-y:auto;">
         <table><thead><tr><th>Pair</th><th>Kondisi</th><th>Target</th><th>Status</th><th></th></tr></thead><tbody id="alertListBody"></tbody></table>
       </div>
     </div>
@@ -887,10 +935,10 @@
       <div class="form-grid">
         <div class="form-grp"><label>Metode</label><select id="depMethod" onchange="updateDepositChannel()"><option value="Virtual Account">Virtual Account Bank</option><option value="QRIS">QRIS Instan</option><option value="E-Wallet">E-Wallet</option></select></div>
         <div class="form-grp"><label>Channel</label><select id="depChannel" onchange="renderDepositDetails()"></select></div>
-        <div class="form-grp" style="grid-column:span 2;"><label>Nominal Setoran (Minimal Rp 10.000)</label><input type="number" id="depAmount" value="5000000" oninput="renderDepositDetails()" /></div>
+        <div class="form-grp"><label>Nominal Setoran (Minimal Rp 10.000)</label><input type="number" id="depAmount" value="5000000" oninput="renderDepositDetails()" /></div>
       </div>
       <div class="pay-box" id="depPayDetails"></div>
-      <div style="padding:0 14px 14px;"><button class="submit-btn buy" onclick="submitDeposit()">Konfirmasi Setoran IDR</button></div>
+      <div style="padding:0 12px 14px;"><button class="submit-btn buy" onclick="submitDeposit()">Konfirmasi Setoran IDR</button></div>
     </div>
   </div>
 
@@ -899,18 +947,18 @@
     <div class="sc-modal">
       <div class="sc-modal-head"><span>🏦 Tarik Dana ke Rekening Whitelist</span><button class="sc-btn" onclick="closeModal('withdrawModal')">✕</button></div>
       <div class="phishing-bar"><span>Kode Anti-Phishing:</span><strong id="wdPhishing">NUSAX-AMAN-2026</strong></div>
-      <div style="margin:10px 14px 0;padding:9px 11px;border-radius:7px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);font-size:0.72rem;color:#fde68a;line-height:1.4;">
+      <div style="margin:10px 12px 0;padding:9px 11px;border-radius:7px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);font-size:0.72rem;color:#fde68a;line-height:1.4;">
         <strong>ℹ️ Keterangan Simulasi Penarikan:</strong> Fitur tarik dana, daftar rekening whitelist, dan kode OTP 2FA ini <strong>hanya simulasi/demo</strong>. Tidak ada transfer uang sungguhan ke rekening bank atau e-wallet asli.
       </div>
       <div class="form-grid">
-        <div class="form-grp" style="grid-column:span 2;"><label>Rekening Tujuan (Whitelist)</label><select id="wdAccount"></select></div>
+        <div class="form-grp"><label>Rekening Tujuan (Whitelist)</label><select id="wdAccount"></select></div>
         <div class="form-grp"><label>Nominal Penarikan (IDR)</label><input type="number" id="wdAmount" value="1000000" /></div>
         <div class="form-grp"><label>PIN Transaksi (6 Digit)</label><input type="password" id="wdPin" maxlength="6" placeholder="123456" /></div>
         <div class="form-grp"><label>Kode OTP 2FA</label><input type="text" id="wdOtp" maxlength="6" placeholder="Klik Minta OTP" /></div>
-        <div class="form-grp" style="display:flex;align-items:flex-end;"><button class="submit-btn accent" onclick="requestWithdrawOtp()">Kirim OTP 2FA</button></div>
+        <div class="form-grp"><button class="submit-btn accent" onclick="requestWithdrawOtp()">Kirim OTP 2FA</button></div>
       </div>
-      <div id="wdOtpHint" style="padding:0 14px 8px;font-size:0.74rem;color:#38bdf8;"></div>
-      <div style="padding:0 14px 14px;"><button class="submit-btn buy" onclick="submitWithdraw()">Eksekusi Penarikan</button></div>
+      <div id="wdOtpHint" style="padding:0 12px 8px;font-size:0.74rem;color:#38bdf8;"></div>
+      <div style="padding:0 12px 14px;"><button class="submit-btn buy" onclick="submitWithdraw()">Eksekusi Penarikan</button></div>
     </div>
   </div>
 
@@ -944,7 +992,7 @@
     // Chart & Viewport State
     let tfSeconds = 1;
     let candleBuckets = { "BTC/IDR": {}, "ETH/IDR": {}, "SOL/IDR": {}, "BNB/IDR": {} };
-    let visibleBars = 90;
+    let visibleBars = window.innerWidth <= 640 ? 55 : 90;
     let panOffset = 0;
     let isDraggingPan = false;
     let dragStartX = 0;
@@ -1172,6 +1220,7 @@
       document.getElementById("navTerminal").classList.toggle("active", page === "terminal");
       document.getElementById("navPortfolio").classList.toggle("active", page === "portfolio");
       document.getElementById("navSecurity").classList.toggle("active", page === "security");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       if (page === "terminal") renderChart();
       if (page === "portfolio") renderPortfolio();
       if (page === "security") renderSecurityPage();
@@ -1270,18 +1319,18 @@
         const activeCount = activeIndicators.filter(a => a.type === item.id).length;
         const paramDesc = item.params.map(p => `${p.label}: ${p.def}`).join(", ") || "Otomatis";
         const paneBadge = item.pane === "main"
-          ? `<span style="color:#38bdf8;font-size:0.66rem;background:rgba(56,189,248,0.14);padding:1px 6px;border-radius:4px;">Overlay</span>`
-          : `<span style="color:#c084fc;font-size:0.66rem;background:rgba(192,132,252,0.14);padding:1px 6px;border-radius:4px;">Sub-Pane</span>`;
+          ? `<span style="color:#38bdf8;font-size:0.65rem;background:rgba(56,189,248,0.14);padding:1px 5px;border-radius:4px;">Overlay</span>`
+          : `<span style="color:#c084fc;font-size:0.65rem;background:rgba(192,132,252,0.14);padding:1px 5px;border-radius:4px;">Sub-Pane</span>`;
         return `
           <div class="sc-ind-item" onclick="addIndicatorFromLib('${item.id}')">
-            <div>
-              <div style="color:#fff;font-weight:700;display:flex;align-items:center;gap:6px;">
+            <div style="min-width:0;">
+              <div style="color:#fff;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <span>${item.name}</span> ${paneBadge}
-                ${activeCount > 0 ? `<span style="color:#34d399;font-size:0.66rem;background:rgba(16,185,129,0.18);padding:1px 6px;border-radius:4px;">Terpasang (${activeCount})</span>` : ""}
+                ${activeCount > 0 ? `<span style="color:#34d399;font-size:0.65rem;background:rgba(16,185,129,0.18);padding:1px 5px;border-radius:4px;">Terpasang (${activeCount})</span>` : ""}
               </div>
-              <div style="color:var(--muted);font-size:0.7rem;margin-top:2px;">Default: ${paramDesc}</div>
+              <div style="color:var(--muted);font-size:0.69rem;margin-top:2px;">Default: ${paramDesc}</div>
             </div>
-            <button class="chart-pos-btn" style="padding:4px 9px;font-size:0.71rem;">+ Pasang</button>
+            <button class="chart-pos-btn" style="padding:5px 8px;font-size:0.7rem;flex-shrink:0;">+ Pasang</button>
           </div>`;
       }).join("") || `<div style="padding:18px;text-align:center;color:var(--muted);">Tidak ada indikator yang cocok.</div>`;
     }
@@ -1333,7 +1382,7 @@
       box.innerHTML = activeIndicators.map(ind => {
         const meta = INDICATOR_CATALOG.find(i => i.id === ind.type);
         return `
-          <div class="sc-ind-item" style="cursor:default;border-color:var(--border);">
+          <div class="sc-ind-item" style="cursor:default;border-color:var(--border);flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:8px;">
               <span style="width:10px;height:10px;border-radius:50%;background:${ind.color};display:inline-block;"></span>
               <div>
@@ -1415,7 +1464,7 @@
       document.getElementById("custIndColor").value = meta.defaultColor;
       const wrap = document.getElementById("custIndParamsWrap");
       if (!meta.params.length) {
-        wrap.innerHTML = `<div style="grid-column:span 2;font-size:0.74rem;color:#94a3b8;">Indikator <strong>${meta.name}</strong> menghitung nilai otomatis.</div>`;
+        wrap.innerHTML = `<div style="font-size:0.74rem;color:#94a3b8;">Indikator <strong>${meta.name}</strong> menghitung nilai otomatis.</div>`;
       } else {
         wrap.innerHTML = meta.params.map(p => `
           <div class="form-grp">
@@ -1873,17 +1922,18 @@
       if (!canvas) return;
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(260, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+      canvas.width = Math.max(220, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(180, Math.floor(rect.height * dpr));
       const ctx = canvas.getContext("2d");
       ctx.scale(dpr, dpr);
 
       const W = rect.width;
       const H = rect.height;
-      const rightAxisW = 84;
-      const bottomAxisH = 24;
-      const chartW = Math.max(100, W - rightAxisW);
-      const totalChartH = Math.max(120, H - bottomAxisH);
+      const isMobile = W < 540;
+      const rightAxisW = isMobile ? 64 : 84;
+      const bottomAxisH = 22;
+      const chartW = Math.max(80, W - rightAxisW);
+      const totalChartH = Math.max(100, H - bottomAxisH);
 
       ctx.fillStyle = chartCfg.bgColor;
       ctx.fillRect(0, 0, W, H);
@@ -1902,7 +1952,7 @@
       const subInds = visInds.filter(i => INDICATOR_CATALOG.find(m => m.id === i.type)?.pane === "sub");
 
       const subPaneCount = subInds.length;
-      const subPaneTotalH = subPaneCount > 0 ? Math.min(totalChartH * 0.45, subPaneCount * 92) : 0;
+      const subPaneTotalH = subPaneCount > 0 ? Math.min(totalChartH * 0.42, subPaneCount * (isMobile ? 64 : 92)) : 0;
       const mainH = totalChartH - subPaneTotalH;
       const subEachH = subPaneCount > 0 ? subPaneTotalH / subPaneCount : 0;
 
@@ -1959,8 +2009,8 @@
       canvas._yToPrice = yToPrice;
 
       // Grid & Right Price Axis
-      ctx.font = "11px Consolas, monospace";
-      const gridRows = 6;
+      ctx.font = isMobile ? "9.5px Consolas, monospace" : "11px Consolas, monospace";
+      const gridRows = isMobile ? 4 : 6;
       for (let i = 0; i <= gridRows; i++) {
         const y = (mainH / gridRows) * i;
         if (gridMode >= 1) {
@@ -1972,14 +2022,14 @@
         ctx.fillStyle = "#788296";
         const lbl = scaleMode === "pct"
           ? (((pVal - basePctPrice) / basePctPrice) * 100).toFixed(2) + "%"
-          : Math.round(pVal).toLocaleString("id-ID");
-        ctx.fillText(lbl, chartW + 6, y + 4);
+          : (isMobile && pVal >= 1000000 ? `${(pVal / 1000000).toFixed(1)}M` : Math.round(pVal).toLocaleString("id-ID"));
+        ctx.fillText(lbl, chartW + 4, y + 4);
       }
 
       const stepW = chartW / vis.length;
       const barW = Math.max(2, stepW * 0.66);
 
-      const labelStep = Math.max(1, Math.floor(vis.length / 6));
+      const labelStep = Math.max(1, Math.floor(vis.length / (isMobile ? 4 : 6)));
       vis.forEach((c, i) => {
         const x = i * stepW + stepW / 2;
         if (i % labelStep === 0) {
@@ -1989,7 +2039,7 @@
           }
           const dt = new Date(c.time * 1000);
           ctx.fillStyle = "#788296";
-          ctx.fillText(dt.toTimeString().slice(0, 8), Math.max(4, x - 24), totalChartH + 16);
+          ctx.fillText(dt.toTimeString().slice(0, 8), Math.max(4, x - 20), totalChartH + 15);
         }
       });
 
@@ -2073,7 +2123,7 @@
             if (y < 0 || y > mainH) return;
             ctx.strokeStyle = col; ctx.setLineDash([4, 4]);
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
-            ctx.fillStyle = col; ctx.fillText(`${lbl} ${Math.round(val).toLocaleString("id-ID")}`, chartW - 95, y - 3);
+            ctx.fillStyle = col; ctx.fillText(`${lbl} ${Math.round(val).toLocaleString("id-ID")}`, Math.max(8, chartW - 88), y - 3);
           });
         }
 
@@ -2144,7 +2194,9 @@
       ctx.strokeStyle = lastCol; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(0, lastY); ctx.lineTo(chartW, lastY); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = lastCol; ctx.fillRect(chartW + 1, lastY - 9, rightAxisW - 2, 18);
-      ctx.fillStyle = "#fff"; ctx.fillText(Math.round(lastC.close).toLocaleString("id-ID"), chartW + 5, lastY + 4);
+      ctx.fillStyle = "#fff";
+      const liveTagText = isMobile && lastC.close >= 1000000 ? `${(lastC.close / 1000000).toFixed(1)}M` : Math.round(lastC.close).toLocaleString("id-ID");
+      ctx.fillText(liveTagText, chartW + 4, lastY + 4);
 
       // Position, TP, SL & Trailing Stop Lines
       const posTag = document.getElementById("chartPosTag");
@@ -2155,28 +2207,24 @@
         const yEntry = Math.max(28, Math.min(mainH - 18, priceToY(avgEntry)));
         ctx.strokeStyle = "#2962ff"; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
         ctx.beginPath(); ctx.moveTo(0, yEntry); ctx.lineTo(chartW, yEntry); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = "#2962ff"; ctx.fillRect(chartW + 1, yEntry - 9, rightAxisW - 2, 18);
-        ctx.fillStyle = "#fff"; ctx.fillText(Math.round(avgEntry).toLocaleString("id-ID"), chartW + 5, yEntry + 4);
 
         const unrl = (lastC.close - avgEntry) * posQty;
         const unrlPct = ((lastC.close - avgEntry) / avgEntry) * 100;
         posTag.style.display = "flex";
         posTag.style.top = `${yEntry}px`;
         document.getElementById("chartPosText").innerHTML =
-          `BUY ${posQty.toFixed(4)} ${baseAsset} @ ${Math.round(avgEntry).toLocaleString("id-ID")} · <span style="color:${unrl >= 0 ? "#34d399" : "#fda4af"}">${fmtSignedIdr(unrl)} (${unrlPct >= 0 ? "+" : ""}${unrlPct.toFixed(2)}%)</span>`;
+          `BUY ${posQty.toFixed(4)} ${baseAsset} · <span style="color:${unrl >= 0 ? "#34d399" : "#fda4af"}">${fmtSignedIdr(unrl)} (${unrlPct >= 0 ? "+" : ""}${unrlPct.toFixed(2)}%)</span>`;
 
         if (curTp && curTp > 0) {
           const yTp = Math.max(14, Math.min(mainH - 14, priceToY(curTp)));
           ctx.strokeStyle = "#10b981"; ctx.lineWidth = draggingTpSl === "tp" ? 2.4 : 1.5; ctx.setLineDash([5, 3]);
           ctx.beginPath(); ctx.moveTo(0, yTp); ctx.lineTo(chartW, yTp); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = "#089981"; ctx.fillRect(chartW + 1, yTp - 9, rightAxisW - 2, 18);
-          ctx.fillStyle = "#fff"; ctx.fillText(Math.round(curTp).toLocaleString("id-ID"), chartW + 5, yTp + 4);
 
           const tpPnl = (curTp - avgEntry) * posQty;
           const tpPct = ((curTp - avgEntry) / avgEntry) * 100;
           tpTag.style.display = "flex"; tpTag.style.top = `${yTp}px`;
           document.getElementById("chartTpText").textContent =
-            `↕ OCO TP Rp ${Math.round(curTp).toLocaleString("id-ID")} (+${tpPct.toFixed(2)}% | ${fmtSignedIdr(tpPnl)})`;
+            `↕ TP Rp ${Math.round(curTp).toLocaleString("id-ID")} (+${tpPct.toFixed(2)}% | ${fmtSignedIdr(tpPnl)})`;
         } else tpTag.style.display = "none";
 
         if (curSl && curSl > 0) {
@@ -2184,14 +2232,12 @@
           ctx.strokeStyle = curTrail ? "#f59e0b" : "#f23645";
           ctx.lineWidth = draggingTpSl === "sl" ? 2.4 : 1.5; ctx.setLineDash([5, 3]);
           ctx.beginPath(); ctx.moveTo(0, ySl); ctx.lineTo(chartW, ySl); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = curTrail ? "#d97706" : "#f23645"; ctx.fillRect(chartW + 1, ySl - 9, rightAxisW - 2, 18);
-          ctx.fillStyle = "#fff"; ctx.fillText(Math.round(curSl).toLocaleString("id-ID"), chartW + 5, ySl + 4);
 
           const slPnl = (curSl - avgEntry) * posQty;
           const slPct = ((curSl - avgEntry) / avgEntry) * 100;
           slTag.style.display = "flex"; slTag.style.top = `${ySl}px`;
           document.getElementById("chartSlText").textContent =
-            `↕ ${curTrail ? `TRAIL (${curTrail}%)` : "OCO SL"} Rp ${Math.round(curSl).toLocaleString("id-ID")} (${slPct.toFixed(2)}% | ${fmtSignedIdr(slPnl)})`;
+            `↕ ${curTrail ? `TR (${curTrail}%)` : "SL"} Rp ${Math.round(curSl).toLocaleString("id-ID")} (${slPct.toFixed(2)}% | ${fmtSignedIdr(slPnl)})`;
         } else slTag.style.display = "none";
       } else {
         posTag.style.display = "none"; tpTag.style.display = "none"; slTag.style.display = "none";
@@ -2237,7 +2283,7 @@
 
       // Sub-Pane Oscillators
       subInds.forEach((ind, sIdx) => {
-        const topY = mainH + sIdx * subEachH, botY = topY + subEachH, padSub = 10;
+        const topY = mainH + sIdx * subEachH, botY = topY + subEachH, padSub = 8;
         const s = computedMap[ind.uid];
         ctx.strokeStyle = "#1f2636"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, topY); ctx.lineTo(W, topY); ctx.stroke();
@@ -2261,7 +2307,7 @@
           s.levels.forEach(lv => {
             const y = valToSubY(lv);
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
-            ctx.fillStyle = "#788296"; ctx.fillText(String(lv), chartW + 6, y + 3);
+            ctx.fillStyle = "#788296"; ctx.fillText(String(lv), chartW + 4, y + 3);
           });
           ctx.setLineDash([]);
         }
@@ -2269,9 +2315,6 @@
           const y0 = valToSubY(0); ctx.strokeStyle = "rgba(255,255,255,0.18)";
           ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(chartW, y0); ctx.stroke();
         }
-        ctx.fillStyle = "#788296";
-        ctx.fillText(sMax.toFixed(sMax > 100 ? 0 : 1), chartW + 6, topY + 12);
-        ctx.fillText(sMin.toFixed(Math.abs(sMin) > 100 ? 0 : 1), chartW + 6, botY - 4);
 
         if (s.hist) {
           const hV = s.hist.slice(startIdx, endIdx), y0 = valToSubY(0);
@@ -2305,7 +2348,7 @@
         if (s.mdi) drawSubLine(s.mdi, "#f23645", 1.2);
 
         ctx.fillStyle = ind.color || "#cbd5e1";
-        ctx.fillText(formatIndTitle(ind), 10, topY + 13);
+        ctx.fillText(formatIndTitle(ind), 8, topY + 12);
       });
 
       ctx.strokeStyle = "#1f2636"; ctx.lineWidth = 1;
@@ -2316,11 +2359,6 @@
         hoverIdx = Math.max(0, Math.min(vis.length - 1, Math.floor(mousePos.x / stepW)));
         ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.moveTo(mousePos.x, 0); ctx.lineTo(mousePos.x, totalChartH); ctx.moveTo(0, mousePos.y); ctx.lineTo(chartW, mousePos.y); ctx.stroke(); ctx.setLineDash([]);
-        if (mousePos.y <= mainH) {
-          const hp = yToPrice(mousePos.y);
-          ctx.fillStyle = "#263147"; ctx.fillRect(chartW + 1, mousePos.y - 9, rightAxisW - 2, 18);
-          ctx.fillStyle = "#fff"; ctx.fillText(Math.round(hp).toLocaleString("id-ID"), chartW + 5, mousePos.y + 4);
-        }
       }
 
       const hc = vis[hoverIdx], fullIdx = startIdx + hoverIdx;
@@ -2371,14 +2409,14 @@
       if (state?.prices?.[pair2]) ingestTick(pair2, state.prices[pair2]);
       const rect = c2.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      c2.width = Math.max(200, Math.floor(rect.width * dpr));
-      c2.height = Math.max(200, Math.floor(rect.height * dpr));
+      c2.width = Math.max(160, Math.floor(rect.width * dpr));
+      c2.height = Math.max(160, Math.floor(rect.height * dpr));
       const ctx = c2.getContext("2d");
       ctx.scale(dpr, dpr);
-      const W = rect.width, H = rect.height, chartW = Math.max(80, W - 76), mainH = H - 24;
+      const W = rect.width, H = rect.height, chartW = Math.max(60, W - 62), mainH = H - 22;
       ctx.fillStyle = chartCfg.bgColor; ctx.fillRect(0, 0, W, H);
 
-      const vis = getCandles(pair2).slice(-70);
+      const vis = getCandles(pair2).slice(-60);
       if (!vis.length) return;
       let minP = Infinity, maxP = -Infinity;
       vis.forEach(c => { minP = Math.min(minP, c.low); maxP = Math.max(maxP, c.high); });
@@ -2387,12 +2425,13 @@
       const p2y = (p) => mainH - ((p - minP) / (maxP - minP)) * mainH;
       const stepW = chartW / vis.length, barW = Math.max(2, stepW * 0.65);
 
-      ctx.font = "10px Consolas, monospace";
-      for (let i = 0; i <= 5; i++) {
-        const y = (mainH / 5) * i;
+      ctx.font = "9.5px Consolas, monospace";
+      for (let i = 0; i <= 4; i++) {
+        const y = (mainH / 4) * i;
         ctx.strokeStyle = "rgba(255,255,255,0.04)"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
         const pv = minP + ((mainH - y) / mainH) * (maxP - minP);
-        ctx.fillStyle = "#788296"; ctx.fillText(Math.round(pv).toLocaleString("id-ID"), chartW + 5, y + 3);
+        ctx.fillStyle = "#788296";
+        ctx.fillText(pv >= 1000000 ? `${(pv / 1000000).toFixed(1)}M` : Math.round(pv).toLocaleString("id-ID"), chartW + 4, y + 3);
       }
 
       vis.forEach((c, i) => {
@@ -2406,7 +2445,7 @@
       document.getElementById("splitLegendText").textContent = `${fmtIdr(last.close)}`;
     }
 
-    // --- OBJECT TREE & CHART INTERACTIONS ---
+    // --- OBJECT TREE & CHART INTERACTIONS (MOUSE + TOUCH) ---
     function toggleObjectTree() {
       document.getElementById("objTreePanel").classList.toggle("open");
       renderObjectTree();
@@ -2449,10 +2488,12 @@
 
       tpTag.addEventListener("mousedown", (e) => { if (e.target.tagName !== "BUTTON") { e.stopPropagation(); draggingTpSl = "tp"; } });
       slTag.addEventListener("mousedown", (e) => { if (e.target.tagName !== "BUTTON") { e.stopPropagation(); draggingTpSl = "sl"; } });
+      tpTag.addEventListener("touchstart", (e) => { if (e.target.tagName !== "BUTTON") { e.stopPropagation(); draggingTpSl = "tp"; } }, { passive: true });
+      slTag.addEventListener("touchstart", (e) => { if (e.target.tagName !== "BUTTON") { e.stopPropagation(); draggingTpSl = "sl"; } }, { passive: true });
 
-      canvas.addEventListener("mousemove", (e) => {
+      function handlePointerMove(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top, inside: true };
+        mousePos = { x: clientX - rect.left, y: clientY - rect.top, inside: true };
 
         if (draggingTpSl && canvas._yToPrice) {
           dragPreviewPrice = Math.max(100, Math.round(canvas._yToPrice(mousePos.y)));
@@ -2460,19 +2501,8 @@
           return;
         }
 
-        const baseAsset = currentPair.split("/")[0];
-        const posQty = state?.balances?.[baseAsset] || 0;
-        if (posQty > 0.00000001 && canvas._yToPrice && mousePos.x < chartGeometry.chartW) {
-          const hoverP = canvas._yToPrice(mousePos.y);
-          const tol = (chartGeometry.maxP - chartGeometry.minP) * 0.015;
-          const tp = state?.tpsl?.[baseAsset]?.tp;
-          const sl = state?.tpsl?.[baseAsset]?.sl;
-          canvas.style.cursor = ((tp && Math.abs(hoverP - tp) < tol) || (sl && Math.abs(hoverP - sl) < tol))
-            ? "ns-resize" : (activeTool === "cursor" ? "crosshair" : "cell");
-        }
-
         if (isDraggingPan) {
-          const dx = e.clientX - dragStartX;
+          const dx = clientX - dragStartX;
           const barsMoved = Math.round(dx / Math.max(4, chartGeometry.chartW / visibleBars));
           panOffset = Math.max(0, Math.min(220, dragStartPan + barsMoved));
         } else if (draftDrawing && canvas._yToPrice) {
@@ -2481,19 +2511,18 @@
           else { draftDrawing.x2 = mousePos.x; draftDrawing.p2 = pNow; }
         }
         renderChart();
-      });
+      }
 
-      canvas.addEventListener("mouseleave", () => { mousePos.inside = false; isDraggingPan = false; renderChart(); });
-
-      canvas.addEventListener("mousedown", (e) => {
+      function handlePointerDown(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const x = clientX - rect.left, y = clientY - rect.top;
+        mousePos = { x, y, inside: true };
         const baseAsset = currentPair.split("/")[0];
         const posQty = state?.balances?.[baseAsset] || 0;
 
         if (posQty > 0.00000001 && canvas._yToPrice && x < chartGeometry.chartW) {
           const clickP = canvas._yToPrice(y);
-          const tol = (chartGeometry.maxP - chartGeometry.minP) * 0.015;
+          const tol = (chartGeometry.maxP - chartGeometry.minP) * 0.02;
           const tp = state?.tpsl?.[baseAsset]?.tp;
           const sl = state?.tpsl?.[baseAsset]?.sl;
           if (tp && Math.abs(clickP - tp) < tol) { draggingTpSl = "tp"; dragPreviewPrice = tp; return; }
@@ -2501,7 +2530,7 @@
         }
 
         if (activeTool === "cursor") {
-          isDraggingPan = true; dragStartX = e.clientX; dragStartPan = panOffset;
+          isDraggingPan = true; dragStartX = clientX; dragStartPan = panOffset;
         } else if (!lockDrawings && canvas._yToPrice) {
           const p0 = canvas._yToPrice(y);
           if (activeTool === "hline" || activeTool === "vline") {
@@ -2513,9 +2542,9 @@
             draftDrawing = { type: activeTool, x1: x, p1: p0, x2: x, p2: p0, locked: false };
           }
         }
-      });
+      }
 
-      window.addEventListener("mouseup", async () => {
+      async function handlePointerUp() {
         if (draggingTpSl && dragPreviewPrice) {
           const kind = draggingTpSl;
           const newVal = dragPreviewPrice;
@@ -2528,7 +2557,20 @@
           draftDrawing = null;
           persistDrawings(); renderChart();
         }
-      });
+      }
+
+      canvas.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
+      canvas.addEventListener("mouseleave", () => { mousePos.inside = false; isDraggingPan = false; renderChart(); });
+      canvas.addEventListener("mousedown", (e) => handlePointerDown(e.clientX, e.clientY));
+      window.addEventListener("mouseup", handlePointerUp);
+
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 1) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener("touchend", handlePointerUp);
 
       canvas.addEventListener("wheel", (e) => {
         e.preventDefault();
@@ -2568,7 +2610,7 @@
     function clearDrawings() { drawings = []; persistDrawings(); renderChart(); }
     function zoomStep(delta) { visibleBars = Math.max(25, Math.min(360, visibleBars + delta)); renderChart(); }
     function setVisibleBars(n) { visibleBars = n; panOffset = 0; renderChart(); }
-    function resetZoom() { visibleBars = 90; panOffset = 0; scaleMode = "normal"; renderChart(); }
+    function resetZoom() { visibleBars = window.innerWidth <= 640 ? 55 : 90; panOffset = 0; scaleMode = "normal"; renderChart(); }
 
     function toggleScaleMode(mode) {
       scaleMode = scaleMode === mode ? "normal" : mode;
@@ -3419,7 +3461,7 @@
       document.getElementById("openCount").textContent = `${state.open_orders.length} Aktif`;
       document.getElementById("openOrdersBody").innerHTML = state.open_orders.map(o => {
         const tpslStr = (o.tp_price || o.sl_price || o.trailing_pct)
-          ? `<span style="color:#34d399;">TP:${o.tp_price ? fmtIdr(o.tp_price) : "-"}</span> / <span style="color:#fda4af;">SL:${o.sl_price ? fmtIdr(o.sl_price) : "-"}</span>${o.trailing_pct ? ` / <span style="color:#fbbf24;">Tr:${o.trailing_pct}%</span>` : ""}`
+          ? `<span style="color:#34d399;">TP:${o.tp_price ? fmtIdr(o.tp_price) : "-"}</span> <span style="color:#fda4af;">SL:${o.sl_price ? fmtIdr(o.sl_price) : "-"}</span>${o.trailing_pct ? ` <span style="color:#fbbf24;">Tr:${o.trailing_pct}%</span>` : ""}`
           : `<span style="color:var(--muted);">-</span>`;
         return `
         <tr>
@@ -3429,244 +3471,231 @@
           <td class="mono" style="font-size:0.67rem;">${tpslStr}</td>
           <td><button class="cancel-btn" onclick="cancelOrder('${o.id}')">Batal</button></td>
         </tr>`;
-      }).join("") || `<tr><td colspan="7" style="color:var(--muted);text-align:center;">Tidak ada Limit Order aktif</td></tr>`;
+      }).join("") || `<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:12px;">Tidak ada open limit order</td></tr>`;
 
       document.getElementById("recentExecBody").innerHTML = (state.executions || []).slice(0, 6).map(e => `
         <tr>
           <td>${e.time}</td><td><strong>${e.pair}</strong></td>
           <td><span class="badge-side ${e.side === "BUY" ? "badge-buy" : "badge-sell"}">${e.side}</span></td>
-          <td>${e.order_type}</td><td class="mono">${fmtIdr(e.price)}</td>
-          <td class="mono">${fmtIdr(e.fee_idr)}</td>
+          <td>${e.order_type}</td><td class="mono">${fmtIdr(e.price)}</td><td class="mono">${fmtIdr(e.fee_idr)}</td>
           <td class="mono" style="color:${e.pnl >= 0 ? "#10b981" : "#f23645"}">${e.side === "SELL" ? fmtSignedIdr(e.pnl) : "-"}</td>
-        </tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted);text-align:center;">Belum ada transaksi</td></tr>`;
+        </tr>`).join("");
 
       if (state.latest_exec && state.latest_exec.id !== lastExecId) {
-        if (lastExecId !== null) {
-          const ex = state.latest_exec;
-          const title = `${ex.order_type} ${ex.side} Filled`;
-          const msg = `${ex.pair} @ ${fmtIdr(ex.price)} (Fee ${fmtIdr(ex.fee_idr)})`;
-          showToast(title, msg, ex.side === "BUY" ? "#089981" : "#f23645");
-          pushNotif(title, msg);
-          playSoundFx("exec");
-        }
         lastExecId = state.latest_exec.id;
+        const ex = state.latest_exec;
+        playSoundFx("exec");
+        const title = ex.order_type === "OCO_TP" ? "🎯 OCO Take-Profit Terpicu!"
+          : ex.order_type === "OCO_SL" ? "🛑 OCO Stop-Loss / Trailing Terpicu!"
+          : `✅ Order ${ex.side} Tereksekusi`;
+        showToast(title, `${ex.pair} · ${Number(ex.amount).toFixed(4)} @ ${fmtIdr(ex.price)} (Fee ${fmtIdr(ex.fee_idr)})`, ex.side === "BUY" ? "#089981" : "#f23645");
+        pushNotif(title, `${ex.pair} ${ex.side} ${Number(ex.amount).toFixed(4)} @ ${fmtIdr(ex.price)}`);
       }
 
       if (state.latest_alert && state.latest_alert.id !== lastAlertId) {
-        if (lastAlertId !== null) {
-          const al = state.latest_alert;
-          const msg = `${al.pair} menyentuh target ${fmtIdr(al.target)} (${al.note})`;
-          showToast("⏰ Target Harga Tercapai!", msg, "#f59e0b");
-          pushNotif("⏰ Price Alert", msg);
-          playSoundFx("alert");
-        }
         lastAlertId = state.latest_alert.id;
+        playSoundFx("alert");
+        showToast("⏰ Target Harga Tercapai!", `${state.latest_alert.pair} menyentuh ${fmtIdr(state.latest_alert.price)}`, "#f59e0b");
+        pushNotif("⏰ Alert Harga", `${state.latest_alert.pair} @ ${fmtIdr(state.latest_alert.price)}`);
       }
 
+      ingestTick(currentPair, price);
       renderChart();
       if (document.getElementById("pagePortfolio").style.display === "grid") renderPortfolio();
       if (document.getElementById("pageSecurity").style.display === "grid") renderSecurityPage();
+      if (document.getElementById("alertModal").classList.contains("open")) renderAlertsTable();
     }
 
-    function pickBookPrice(price) {
+    function pickBookPrice(p) {
       document.getElementById("orderType").value = "LIMIT";
-      const inp = document.getElementById("inputPrice");
-      inp.disabled = false;
-      inp.value = Math.round(price);
+      document.getElementById("inputPrice").disabled = false;
+      document.getElementById("inputPrice").value = Math.round(p);
       updateEstimate();
     }
 
     setInterval(() => {
+      const now = new Date();
+      const wib = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false });
       const el = document.getElementById("wibClock");
-      if (el) el.textContent = new Date().toLocaleTimeString("id-ID") + " (UTC+7)";
+      if (el) el.textContent = `${wib} WIB (UTC+7)`;
     }, 1000);
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { setTool("cursor", document.querySelector('#stealthDrawDock [data-tool="cursor"]')); }
-      if (e.altKey && e.key.toLowerCase() === "l") { e.preventDefault(); lockWorkstation(); }
-      if (e.altKey && e.key.toLowerCase() === "h") { e.preventDefault(); togglePrivacyMode(); }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undoDrawing(); }
-    });
-
-    // --- FALLBACK SIMULASI LOKAL JIKA TANPA BACKEND / GITHUB PAGES ---
-    function makeSyntheticOrderbook(mid) {
+    // --- STATIC / OFFLINE FALLBACK DEMO ENGINE ---
+    function buildDemoOrderbook(basePx) {
       const asks = [];
       const bids = [];
-      for (let i = 1; i <= 7; i++) {
-        asks.push({ price: Math.round(mid * (1 + i * 0.0005)), amount: +(0.05 + Math.random() * 0.65).toFixed(4) });
-        bids.push({ price: Math.round(mid * (1 - i * 0.0005)), amount: +(0.05 + Math.random() * 0.65).toFixed(4) });
+      for (let i = 1; i <= 6; i++) {
+        asks.push({ price: Math.round(basePx * (1 + i * 0.0004)), amount: +(Math.random() * 1.4 + 0.12).toFixed(4) });
+        bids.push({ price: Math.round(basePx * (1 - i * 0.0004)), amount: +(Math.random() * 1.4 + 0.12).toFixed(4) });
       }
       return { asks: asks.reverse(), bids };
     }
 
     function initStaticDemoState() {
-      const basePrices = {
-        "BTC/IDR": 1485000000,
-        "ETH/IDR": 54200000,
-        "SOL/IDR": 2840000,
-        "BNB/IDR": 9650000
-      };
-      const nowSec = Math.floor(Date.now() / 1000);
+      const basePrices = { "BTC/IDR": 1485000000, "ETH/IDR": 54200000, "SOL/IDR": 2890000, "BNB/IDR": 9850000 };
+      const nowTime = new Date().toLocaleTimeString("id-ID");
       state = {
-        session_token: "demo_local_session_token",
+        session_token: "demo-local-token",
         prices: { ...basePrices },
         stats: {
-          "BTC/IDR": { change: 2.34 },
-          "ETH/IDR": { change: 1.18 },
-          "SOL/IDR": { change: -0.74 },
-          "BNB/IDR": { change: 0.85 }
+          "BTC/IDR": { change: 2.45 },
+          "ETH/IDR": { change: 1.82 },
+          "SOL/IDR": { change: -0.64 },
+          "BNB/IDR": { change: 1.15 }
         },
-        balances: { IDR: 250000000, BTC: 0, ETH: 0, SOL: 0, BNB: 0 },
+        balances: { IDR: 250000000, BTC: 0.025, ETH: 0.4, SOL: 5, BNB: 1.5 },
         locked_idr: 0,
-        avg_buy: { BTC: 0, ETH: 0, SOL: 0, BNB: 0 },
-        realized_pnl: { BTC: 0, ETH: 0, SOL: 0, BNB: 0 },
+        avg_buy: { BTC: 1462000000, ETH: 53400000, SOL: 2920000, BNB: 9700000 },
         tpsl: {
-          BTC: { tp: null, sl: null, trailing_pct: null },
-          ETH: { tp: null, sl: null, trailing_pct: null },
-          SOL: { tp: null, sl: null, trailing_pct: null },
-          BNB: { tp: null, sl: null, trailing_pct: null }
+          BTC: { tp: 1525000000, sl: 1455000000, trailing_pct: null }
         },
+        realized_pnl: { BTC: 1850000, ETH: 420000, SOL: -115000, BNB: 210000 },
         orderbooks: {
-          "BTC/IDR": makeSyntheticOrderbook(basePrices["BTC/IDR"]),
-          "ETH/IDR": makeSyntheticOrderbook(basePrices["ETH/IDR"]),
-          "SOL/IDR": makeSyntheticOrderbook(basePrices["SOL/IDR"]),
-          "BNB/IDR": makeSyntheticOrderbook(basePrices["BNB/IDR"])
+          "BTC/IDR": buildDemoOrderbook(basePrices["BTC/IDR"]),
+          "ETH/IDR": buildDemoOrderbook(basePrices["ETH/IDR"]),
+          "SOL/IDR": buildDemoOrderbook(basePrices["SOL/IDR"]),
+          "BNB/IDR": buildDemoOrderbook(basePrices["BNB/IDR"])
         },
         trades: [
-          { time: new Date().toLocaleTimeString("id-ID"), side: "BUY", price: basePrices["BTC/IDR"], amount: 0.0125 }
+          { time: nowTime, price: basePrices["BTC/IDR"], amount: 0.042, side: "BUY" },
+          { time: nowTime, price: Math.round(basePrices["BTC/IDR"] * 0.9997), amount: 0.115, side: "SELL" },
+          { time: nowTime, price: Math.round(basePrices["BTC/IDR"] * 1.0002), amount: 0.018, side: "BUY" }
         ],
         open_orders: [],
-        executions: [],
-        funding: [],
-        ledger: [],
+        executions: [
+          { id: "EX-1001", time: nowTime, pair: "BTC/IDR", side: "BUY", order_type: "MARKET", price: 1462000000, amount: 0.025, total_idr: 36550000, fee_idr: 73100, pnl: 0 }
+        ],
+        ledger: [
+          { time: nowTime, type: "CREDIT", asset: "IDR", amount: "Rp 250.000.000", balance_after: "Rp 250.000.000", note: "Saldo awal simulasi demo" }
+        ],
+        funding: [
+          { id: "DEP-000101", time: nowTime, type: "DEPOSIT", method: "Virtual Account", destination: "BCA", gross_amount: 250000000, fee: 0, net_amount: 250000000, status: "SUCCESS (DEMO)" }
+        ],
         alerts: [],
         equity_curve: [
-          { t: nowSec - 300, v: 250000000 },
-          { t: nowSec - 150, v: 250000000 },
-          { t: nowSec, v: 250000000 }
+          { v: 246500000 }, { v: 247200000 }, { v: 246800000 }, { v: 248900000 }, { v: 250400000 }, { v: 252365000 }
         ],
         security: {
           anti_phishing_code: "NUSAX-AMAN-2026",
           whitelist_only: true,
-          daily_withdraw_limit: 50000000,
+          daily_withdraw_limit: 100000000,
           whitelisted_accounts: [
-            { id: "WL-BCA-1", category: "BANK", provider: "BCA", account_no: "8830912445", holder_name: "TRADER NUSAX" }
+            { id: "WL-1", category: "BANK", provider: "BCA", account_no: "8830912445", holder_name: "NUSAJAYA TRADER" }
           ],
           logs: [
-            { id: "LOG-1", time: new Date().toLocaleTimeString("id-ID"), event: "SESSION_INIT", status: "OK", detail: "Mode Simulasi Lokal Aktif" }
+            { id: "LOG-1", time: nowTime, event: "DEMO_SESSION_INIT", status: "OK", detail: "Mode simulasi lokal aktif tanpa backend server" }
           ]
         },
         latest_exec: null,
         latest_alert: null
       };
 
-      Object.entries(basePrices).forEach(([pair, px]) => {
-        candleBuckets[pair] = {};
-        seedHistoryIfNeeded(pair, px);
-        ingestTick(pair, px);
-      });
+      Object.entries(basePrices).forEach(([pair, px]) => seedHistoryIfNeeded(pair, px));
+      renderAll();
+
+      if (!window._demoTickTimer) {
+        window._demoTickTimer = setInterval(() => {
+          if (!staticFallbackStarted || !state) return;
+          const tStr = new Date().toLocaleTimeString("id-ID");
+          Object.keys(state.prices).forEach(pair => {
+            const cur = state.prices[pair];
+            const deltaPct = (Math.random() - 0.495) * 0.0014;
+            const nextPx = Math.max(100, Math.round(cur * (1 + deltaPct)));
+            state.prices[pair] = nextPx;
+            state.orderbooks[pair] = buildDemoOrderbook(nextPx);
+            ingestTick(pair, nextPx);
+            if (pair === currentPair) {
+              state.trades.unshift({ time: tStr, price: nextPx, amount: +(Math.random() * 0.25 + 0.01).toFixed(4), side: nextPx >= cur ? "BUY" : "SELL" });
+              state.trades = state.trades.slice(0, 25);
+            }
+          });
+          let eq = state.balances.IDR || 0;
+          ["BTC", "ETH", "SOL", "BNB"].forEach(a => { eq += (state.balances[a] || 0) * (state.prices[`${a}/IDR`] || 0); });
+          state.equity_curve.push({ v: Math.round(eq) });
+          state.equity_curve = state.equity_curve.slice(-60);
+          renderAll();
+        }, 1200);
+      }
     }
 
-    function startStaticSimulationFallback() {
+    function activateStaticFallback(reasonText) {
       if (staticFallbackStarted) return;
       staticFallbackStarted = true;
-      setBootProgress(75, "Backend lokal tidak terdeteksi, mengaktifkan simulasi...");
-      initStaticDemoState();
-
       const el = document.getElementById("wsStatus");
-      if (el) {
-        el.className = "status";
-        el.textContent = "● Demo Mode";
-      }
+      el.className = "status";
+      el.textContent = "● Demo Mode";
+      setBootProgress(100, reasonText || "Mode simulasi lokal siap...");
+      initStaticDemoState();
+    }
 
-      renderAll();
-      setBootProgress(100, "NusaX Terminal siap (Mode Simulasi Lokal)");
-
-      setInterval(() => {
-        if (!state) return;
-        ["BTC/IDR", "ETH/IDR", "SOL/IDR", "BNB/IDR"].forEach(pair => {
-          const cur = state.prices[pair];
-          const pct = (Math.random() - 0.495) * 0.0022;
-          const nextPx = Math.max(1000, Math.round(cur * (1 + pct)));
-          state.prices[pair] = nextPx;
-          state.orderbooks[pair] = makeSyntheticOrderbook(nextPx);
-          ingestTick(pair, nextPx);
-          if (pair === currentPair) {
-            state.trades.unshift({
-              time: new Date().toLocaleTimeString("id-ID"),
-              side: nextPx >= cur ? "BUY" : "SELL",
-              price: nextPx,
-              amount: +(0.002 + Math.random() * 0.15).toFixed(4)
-            });
-            state.trades = state.trades.slice(0, 30);
+    // --- WEBSOCKET & INITIAL BOOT ---
+    function connectWs() {
+      const el = document.getElementById("wsStatus");
+      setBootProgress(45, "Menghubungkan ke stream pasar & SQLite...");
+      try {
+        const ws = new WebSocket(WS_URL);
+        ws.onopen = () => {
+          if (staticFallbackStarted) return;
+          el.className = "status";
+          el.textContent = "● Live Feed";
+          setBootProgress(100, "Terhubung ke NusaX SQLite Engine");
+        };
+        ws.onmessage = (ev) => {
+          if (staticFallbackStarted) return;
+          state = JSON.parse(ev.data);
+          renderAll();
+        };
+        ws.onclose = () => {
+          if (!state) {
+            activateStaticFallback("Backend offline — mengaktifkan mode simulasi lokal...");
+            return;
           }
-        });
-
-        let eq = (state.balances.IDR || 0) + (state.locked_idr || 0);
-        ["BTC", "ETH", "SOL", "BNB"].forEach(a => { eq += (state.balances[a] || 0) * (state.prices[`${a}/IDR`] || 0); });
-        state.equity_curve.push({ t: Math.floor(Date.now() / 1000), v: Math.round(eq) });
-        if (state.equity_curve.length > 120) state.equity_curve.shift();
-
-        renderAll();
-      }, 1200);
+          if (!staticFallbackStarted) {
+            el.className = "status off";
+            el.textContent = "● Reconnecting...";
+            setTimeout(connectWs, 1800);
+          }
+        };
+        ws.onerror = () => {
+          if (!state) activateStaticFallback("Mengaktifkan mode simulasi lokal...");
+        };
+      } catch (e) {
+        activateStaticFallback("Mengaktifkan mode simulasi lokal...");
+      }
     }
 
-    // --- WEBSOCKET CONNECTION ---
-    function connectWS() {
-      setBootProgress(40, "Menghubungkan ke stream harga & SQLite...");
-      const ws = new WebSocket(WS_URL);
-      const fallbackTimer = setTimeout(() => {
-        if (!state && !staticFallbackStarted) {
-          try { ws.close(); } catch (e) {}
-          startStaticSimulationFallback();
-        }
-      }, 2200);
-
-      ws.onopen = () => {
-        clearTimeout(fallbackTimer);
-        if (staticFallbackStarted) return;
-        setBootProgress(85, "Menyelaraskan data OHLCV & portofolio...");
-        const el = document.getElementById("wsStatus");
-        el.className = "status";
-        el.textContent = "● Live SQLite";
-        loadRealHistory(currentPair, tfSeconds);
-      };
-
-      ws.onmessage = (ev) => {
-        if (staticFallbackStarted) return;
-        state = JSON.parse(ev.data);
-        Object.entries(state.prices).forEach(([pair, px]) => ingestTick(pair, px));
-        renderAll();
-        if (!bootCompleted) setBootProgress(100, "NusaX Terminal siap");
-      };
-
-      ws.onclose = () => {
-        if (staticFallbackStarted) return;
-        const el = document.getElementById("wsStatus");
-        el.className = "status off";
-        el.textContent = "● Reconnecting...";
-        if (!state) {
-          startStaticSimulationFallback();
-        } else {
-          setTimeout(connectWS, 1500);
-        }
-      };
-
-      ws.onerror = () => {
-        if (staticFallbackStarted) return;
-        clearTimeout(fallbackTimer);
-        if (!state) {
-          startStaticSimulationFallback();
-        } else {
-          ws.close();
-        }
-      };
-    }
-
+    setBootProgress(20, "Memuat komponen indikator & kanvas...");
     updateInstalledCount();
     renderObjectTree();
-    setBootProgress(15, "Menginisialisasi kriptografi sesi...");
-    connectWS();
+    connectWs();
+
+    setTimeout(() => {
+      if (!state && !staticFallbackStarted) {
+        activateStaticFallback("Memuat data simulasi lokal...");
+      } else if (!bootCompleted) {
+        setBootProgress(100, "Selesai");
+      }
+    }, 1800);
+
+    window.addEventListener("resize", () => {
+      if (visibleBars === 55 && window.innerWidth > 640) visibleBars = 90;
+      else if (visibleBars === 90 && window.innerWidth <= 640) visibleBars = 55;
+      renderChart();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        setTool("cursor", document.querySelector('#stealthDrawDock [data-tool="cursor"]'));
+        document.querySelectorAll(".modal-bg.open").forEach(m => m.classList.remove("open"));
+        document.getElementById("objTreePanel")?.classList.remove("open");
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        undoDrawing();
+      } else if (e.altKey && e.key.toLowerCase() === "l") {
+        lockWorkstation();
+      } else if (e.altKey && e.key.toLowerCase() === "h") {
+        togglePrivacyMode();
+      }
+    });
   </script>
 </body>
 </html>
