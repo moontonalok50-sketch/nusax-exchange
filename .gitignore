@@ -1,0 +1,29 @@
+cat << 'EOF' > .gitignore
+# Python & virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+venv/
+.venv/
+env/
+
+# Database SQLite & runtime logs
+backend/nusax_data.db
+backend/nusax_data.db-wal
+backend/nusax_data.db-shm
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Environment variables & secrets
+.env
+.env.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+EOF
