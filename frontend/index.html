@@ -1,3 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NusaX Institutional — Pro Trading Terminal & SQLite Vault</title>
+  <style>
+    :root {
+      --bg-app: #070a0f;
+      --bg-panel: #0f131b;
+      --bg-elevated: #161b26;
+      --bg-input: #0a0d14;
+      --border: #1f2636;
+      --border-hi: #2e384f;
+      --text: #d6dae3;
+      --muted: #788296;
+      --green: #089981;
+      --red: #f23645;
+      --accent: #2962ff;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .mono { font-family: 'Consolas', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    /* Institutional Matte Dark Panel */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+
+    /* Bootloader Terminal Screen */
+    .bootloader {
+      position: fixed; inset: 0; z-index: 9999999;
+      background: #06090e;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .bootloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .boot-card {
+      width: 420px; max-width: 92vw; padding: 24px;
+      background: #0d111a; border: 1px solid #222b3d; border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+    }
+    .boot-bar-wrap { height: 5px; background: #182030; border-radius: 99px; overflow: hidden; margin: 14px 0 10px; }
+    .boot-bar-fill { height: 100%; width: 12%; background: linear-gradient(90deg, #2962ff, #38bdf8); transition: width 0.28s ease; }
+
+    /* Skeleton Shimmer on Pair/TF Change */
+    @keyframes shimmerMove {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .shimmer-overlay {
+      position: absolute; inset: 0; z-index: 20; pointer-events: none;
+      background: linear-gradient(90deg, rgba(15,19,27,0.85) 25%, rgba(41,98,255,0.12) 50%, rgba(15,19,27,0.85) 75%);
+      background-size: 800px 100%;
+      animation: shimmerMove 1.1s infinite linear;
+      display: none; align-items: center; justify-content: center;
+      color: #93c5fd; font-size: 0.78rem; font-weight: 700;
+    }
+    .shimmer-overlay.active { display: flex; }
+
+    .wrap { max-width: 1760px; margin: 0 auto; padding: 8px; display: grid; gap: 8px; }
+
+    /* Top Institutional Header */
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; flex-wrap: wrap; gap: 8px; position: relative; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; color: #fff; letter-spacing: -0.01em; }
+    .logo { width: 28px; height: 28px; border-radius: 6px; background: #2962ff; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 0.85rem; }
+
+    .main-nav { display: flex; gap: 3px; background: var(--bg-input); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+    .nav-tab { padding: 5px 11px; border-radius: 6px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.76rem; cursor: pointer; transition: 0.14s; }
+    .nav-tab.active { background: #1e293b; color: #fff; border: 1px solid #334155; }
+
+    .pairs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pill { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--muted); cursor: pointer; font-weight: 700; font-size: 0.74rem; }
+    .pill.active { background: rgba(41,98,255,0.22); border-color: #2962ff; color: #fff; }
+
+    .ticker-stats { display: flex; gap: 14px; align-items: center; font-size: 0.74rem; }
+    .stat-item span { display: block; color: var(--muted); font-size: 0.63rem; text-transform: uppercase; }
+    .stat-item strong { color: #fff; }
+
+    .right-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .btn-deposit { padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(16,185,129,0.5); background: rgba(8,153,129,0.2); color: #34d399; font-weight: 700; font-size: 0.74rem; cursor: pointer; }
+    .btn-deposit:hover { background: #089981; color: #fff; }
+    .btn-withdraw { padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.14); color: #38bdf8; font-weight: 700; font-size: 0.74rem; cursor: pointer; }
+    .btn-withdraw:hover { background: #0284c7; color: #fff; }
+    .icon-btn { position: relative; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: #fff; cursor: pointer; font-size: 0.78rem; }
+    .icon-btn:hover { border-color: var(--border-hi); background: #1e2636; }
+    .notif-badge { position: absolute; top: -5px; right: -5px; background: #f23645; color: #fff; font-size: 0.62rem; font-weight: 700; padding: 1px 5px; border-radius: 999px; display: none; }
+    .status { font-size: 0.69rem; padding: 4px 9px; border-radius: 6px; background: rgba(8,153,129,0.15); border: 1px solid rgba(8,153,129,0.45); color: #34d399; font-weight: 700; }
+    .status.off { background: rgba(242,54,69,0.15); border-color: rgba(242,54,69,0.45); color: #fda4af; }
+
+    /* Floating Glass Accents ONLY for Drawers, Modals & Toasts */
+    .notif-panel {
+      position: fixed; top: 56px; right: 16px; width: 370px; max-width: 92vw; max-height: 420px; overflow-y: auto;
+      background: rgba(18, 22, 31, 0.92); backdrop-filter: blur(16px); border: 1px solid #2e384f;
+      border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.92); z-index: 99999; padding: 12px; display: none;
+    }
+    .notif-panel.open { display: block; }
+    .notif-item { padding: 7px 8px; border-bottom: 1px solid var(--border); font-size: 0.74rem; }
+
+    /* Main Terminal Layout */
+    .grid-main { display: grid; grid-template-columns: 1fr 265px 305px; gap: 8px; }
+    @media (max-width: 1240px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .sc-shell { display: flex; flex-direction: column; overflow: hidden; height: 660px; background: #0d1118; border: 1px solid var(--border); border-radius: 10px; }
+    .sc-shell.fullscreen { position: fixed; inset: 6px; height: auto; z-index: 9990; }
+
+    .sc-top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px; padding: 5px 8px; border-bottom: 1px solid var(--border); background: var(--bg-panel); }
+    .sc-group { display: flex; align-items: center; gap: 2px; position: relative; }
+    .sc-divider { width: 1px; height: 16px; background: var(--border); margin: 0 3px; }
+    .sc-btn { padding: 4px 7px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 0.72rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .sc-btn:hover { background: var(--bg-elevated); color: #fff; }
+    .sc-btn.active { background: rgba(41,98,255,0.22); color: #60a5fa; border-color: rgba(41,98,255,0.4); }
+
+    .sc-body { display: flex; flex: 1; position: relative; height: calc(100% - 64px); width: 100%; }
+    .charts-split-wrap { display: grid; grid-template-columns: 1fr; flex: 1; height: 100%; width: 100%; }
+    .charts-split-wrap.split-2 { grid-template-columns: 1fr 1fr; }
+    .canvas-wrap { flex: 1; position: relative; background: #0d1118; overflow: hidden; height: 100%; width: 100%; }
+    .sub-chart-pane { display: none; position: relative; border-left: 1px solid var(--border); background: #0d1118; height: 100%; overflow: hidden; }
+    .charts-split-wrap.split-2 .sub-chart-pane { display: block; }
+    canvas#scCanvas, canvas#scCanvas2 { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    /* Drawing Dock + Object Tree */
+    .stealth-left-toggle { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); z-index: 12; width: 22px; height: 42px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; cursor: pointer; display: grid; place-items: center; }
+    .stealth-left-toggle:hover, .stealth-left-toggle.open { border-color: #38bdf8; color: #fff; }
+    .stealth-draw-dock { position: absolute; left: 32px; top: 50%; transform: translateY(-50%); z-index: 11; display: none; flex-direction: column; gap: 3px; padding: 5px; background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,0.8); }
+    .stealth-draw-dock.open { display: flex; }
+    .tool-btn { width: 26px; height: 24px; border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; display: grid; place-items: center; font-size: 0.78rem; }
+    .tool-btn:hover { background: var(--bg-elevated); color: #fff; }
+    .tool-btn.active { background: rgba(41,98,255,0.3); color: #60a5fa; border-color: rgba(41,98,255,0.5); }
+
+    .obj-tree-panel {
+      position: absolute; left: 72px; top: 50%; transform: translateY(-50%); z-index: 12;
+      width: 220px; max-height: 270px; overflow-y: auto; display: none;
+      background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 8px; padding: 8px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.85); font-size: 0.72rem;
+    }
+    .obj-tree-panel.open { display: block; }
+    .obj-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+
+    .sc-bottom-bar { height: 26px; border-top: 1px solid var(--border); background: var(--bg-panel); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 0.7rem; }
+    .sc-range-btn { padding: 2px 7px; border-radius: 4px; border: none; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.7rem; }
+    .sc-range-btn:hover { color: #fff; background: var(--bg-elevated); }
+    .sc-scale-toggle { padding: 1px 6px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; font-size: 0.68rem; }
+    .sc-scale-toggle.active { color: #60a5fa; background: rgba(41,98,255,0.2); border-color: rgba(41,98,255,0.4); }
+
+    .sc-legend { position: absolute; top: 8px; left: 10px; z-index: 6; display: flex; flex-direction: column; gap: 3px; font-size: 0.7rem; pointer-events: none; max-width: calc(100% - 105px); }
+    .legend-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: rgba(13, 17, 24, 0.9); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border); }
+    .ind-pill-row { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; background: rgba(13, 17, 24, 0.9); border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; font-size: 0.67rem; width: fit-content; }
+    .ind-act { cursor: pointer; opacity: 0.8; padding: 0 3px; border-radius: 3px; }
+    .ind-act:hover { opacity: 1; background: var(--bg-elevated); color: #fff; }
+
+    /* Draggable Position, TP & SL Tags */
+    .chart-line-tag {
+      position: absolute; left: 12px; z-index: 9; display: none; align-items: center; gap: 5px;
+      background: #141923; border-radius: 4px; padding: 2px 7px;
+      font-size: 0.67rem; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.75);
+      transform: translateY(-50%);
+    }
+    .chart-pos-tag { border: 1px solid #2962ff; }
+    .chart-tp-tag { border: 1px solid #10b981; cursor: ns-resize; }
+    .chart-sl-tag { border: 1px solid #f23645; cursor: ns-resize; }
+    .chart-pos-btn { background: rgba(41,98,255,0.22); color: #93c5fd; border: 1px solid rgba(41,98,255,0.45); border-radius: 3px; padding: 1px 5px; cursor: pointer; font-weight: 700; font-size: 0.63rem; }
+    .chart-pos-btn:hover { background: #2962ff; color: #fff; }
+    .chart-pos-close { background: #f23645; color: #fff; border: none; border-radius: 3px; padding: 1px 5px; cursor: pointer; font-weight: 700; font-size: 0.63rem; }
+
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.76); z-index: 99990; display: none; place-items: center; backdrop-filter: blur(4px); }
+    .modal-bg.open { display: grid; }
+    .sc-modal { width: 570px; max-width: 95vw; background: rgba(18, 22, 31, 0.96); backdrop-filter: blur(18px); border: 1px solid var(--border-hi); border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.92); overflow: hidden; }
+    .sc-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 700; color: #fff; font-size: 0.9rem; }
+    .phishing-bar { background: rgba(41,98,255,0.14); border-bottom: 1px solid rgba(41,98,255,0.3); padding: 6px 16px; font-size: 0.72rem; color: #93c5fd; display: flex; justify-content: space-between; align-items: center; }
+    .modal-tabs { display: flex; gap: 6px; padding: 8px 14px; background: var(--bg-input); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .m-tab { padding: 5px 11px; border-radius: 5px; border: none; background: transparent; color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .m-tab.active { background: #2962ff; color: #fff; }
+    .sc-search { width: 100%; padding: 9px 14px; background: var(--bg-input); border: none; border-bottom: 1px solid var(--border); color: #fff; font-size: 0.83rem; outline: none; }
+    .sc-ind-list { max-height: 340px; overflow-y: auto; padding: 8px; }
+    .sc-ind-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.79rem; margin-bottom: 3px; border: 1px solid transparent; }
+    .sc-ind-item:hover { background: rgba(41,98,255,0.16); border-color: rgba(41,98,255,0.35); }
+    .cat-bar { display: flex; gap: 5px; padding: 7px 12px; background: var(--bg-panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .cat-chip { padding: 3px 9px; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.7rem; cursor: pointer; font-weight: 600; }
+    .cat-chip.active { background: rgba(56,189,248,0.18); border-color: #38bdf8; color: #fff; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+    .form-grp label { display: block; font-size: 0.71rem; color: var(--muted); margin-bottom: 4px; }
+    .form-grp input, .form-grp select { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-hi); background: var(--bg-input); color: #fff; font-size: 0.82rem; outline: none; }
+
+    .pay-box { margin: 0 14px 14px; padding: 12px; border-radius: 8px; background: var(--bg-input); border: 1px dashed #38bdf8; }
     .qris-mock { width: 96px; height: 96px; margin: 8px auto; background: #fff; padding: 6px; border-radius: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
     .qris-cell { background: #0f172a; border-radius: 1px; }
 
@@ -3285,50 +3485,55 @@
       if (e.key === "Escape") { setTool("cursor", document.querySelector('#stealthDrawDock [data-tool="cursor"]')); }
       if (e.altKey && e.key.toLowerCase() === "l") { e.preventDefault(); lockWorkstation(); }
       if (e.altKey && e.key.toLowerCase() === "h") { e.preventDefault(); togglePrivacyMode(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undoDrawing(); }
     });
 
+    // --- FALLBACK SIMULASI LOKAL JIKA TANPA BACKEND / GITHUB PAGES ---
+    function makeSyntheticOrderbook(mid) {
+      const asks = [];
+      const bids = [];
+      for (let i = 1; i <= 7; i++) {
+        asks.push({ price: Math.round(mid * (1 + i * 0.0005)), amount: +(0.05 + Math.random() * 0.65).toFixed(4) });
+        bids.push({ price: Math.round(mid * (1 - i * 0.0005)), amount: +(0.05 + Math.random() * 0.65).toFixed(4) });
+      }
+      return { asks: asks.reverse(), bids };
+    }
+
     function initStaticDemoState() {
-      staticFallbackStarted = true;
-      candleBuckets = { "BTC/IDR": {}, "ETH/IDR": {}, "SOL/IDR": {}, "BNB/IDR": {} };
       const basePrices = {
         "BTC/IDR": 1485000000,
         "ETH/IDR": 54200000,
-        "SOL/IDR": 3150000,
-        "BNB/IDR": 10450000
+        "SOL/IDR": 2840000,
+        "BNB/IDR": 9650000
       };
-      const makeBook = (mid) => ({
-        asks: Array.from({ length: 6 }, (_, i) => ({
-          price: Math.round(mid * (1 + (i + 1) * 0.0004)),
-          amount: +(0.08 + Math.random() * 0.65).toFixed(4)
-        })),
-        bids: Array.from({ length: 6 }, (_, i) => ({
-          price: Math.round(mid * (1 - (i + 1) * 0.0004)),
-          amount: +(0.08 + Math.random() * 0.65).toFixed(4)
-        }))
-      });
-
+      const nowSec = Math.floor(Date.now() / 1000);
       state = {
-        session_token: "demo-static-session",
+        session_token: "demo_local_session_token",
         prices: { ...basePrices },
         stats: {
           "BTC/IDR": { change: 2.34 },
-          "ETH/IDR": { change: 1.48 },
-          "SOL/IDR": { change: -0.72 },
-          "BNB/IDR": { change: 0.95 }
+          "ETH/IDR": { change: 1.18 },
+          "SOL/IDR": { change: -0.74 },
+          "BNB/IDR": { change: 0.85 }
         },
-        balances: { IDR: 250000000, BTC: 0.025, ETH: 0.4, SOL: 3.5, BNB: 1.2 },
-        avg_buy: { BTC: 1462000000, ETH: 53400000, SOL: 3190000, BNB: 10310000 },
-        realized_pnl: { BTC: 1450000, ETH: 320000, SOL: -95000, BNB: 210000 },
-        tpsl: { BTC: { tp: 1520000000, sl: 1455000000, trailing_pct: null } },
+        balances: { IDR: 250000000, BTC: 0, ETH: 0, SOL: 0, BNB: 0 },
         locked_idr: 0,
+        avg_buy: { BTC: 0, ETH: 0, SOL: 0, BNB: 0 },
+        realized_pnl: { BTC: 0, ETH: 0, SOL: 0, BNB: 0 },
+        tpsl: {
+          BTC: { tp: null, sl: null, trailing_pct: null },
+          ETH: { tp: null, sl: null, trailing_pct: null },
+          SOL: { tp: null, sl: null, trailing_pct: null },
+          BNB: { tp: null, sl: null, trailing_pct: null }
+        },
         orderbooks: {
-          "BTC/IDR": makeBook(basePrices["BTC/IDR"]),
-          "ETH/IDR": makeBook(basePrices["ETH/IDR"]),
-          "SOL/IDR": makeBook(basePrices["SOL/IDR"]),
-          "BNB/IDR": makeBook(basePrices["BNB/IDR"])
+          "BTC/IDR": makeSyntheticOrderbook(basePrices["BTC/IDR"]),
+          "ETH/IDR": makeSyntheticOrderbook(basePrices["ETH/IDR"]),
+          "SOL/IDR": makeSyntheticOrderbook(basePrices["SOL/IDR"]),
+          "BNB/IDR": makeSyntheticOrderbook(basePrices["BNB/IDR"])
         },
         trades: [
-          { time: new Date().toLocaleTimeString("id-ID"), side: "BUY", price: basePrices["BTC/IDR"], amount: 0.0142 }
+          { time: new Date().toLocaleTimeString("id-ID"), side: "BUY", price: basePrices["BTC/IDR"], amount: 0.0125 }
         ],
         open_orders: [],
         executions: [],
@@ -3336,123 +3541,131 @@
         ledger: [],
         alerts: [],
         equity_curve: [
-          { v: 246000000 }, { v: 248200000 }, { v: 247500000 }, { v: 250000000 }
+          { t: nowSec - 300, v: 250000000 },
+          { t: nowSec - 150, v: 250000000 },
+          { t: nowSec, v: 250000000 }
         ],
         security: {
-          anti_phishing_code: "NUSAX-DEMO-2026",
+          anti_phishing_code: "NUSAX-AMAN-2026",
           whitelist_only: true,
           daily_withdraw_limit: 50000000,
           whitelisted_accounts: [
-            { id: "WL-1", category: "BANK", provider: "BCA", account_no: "8830912445", holder_name: "DEMO TRADER" }
+            { id: "WL-BCA-1", category: "BANK", provider: "BCA", account_no: "8830912445", holder_name: "TRADER NUSAX" }
           ],
           logs: [
-            { id: "LOG-1", time: new Date().toLocaleTimeString("id-ID"), event: "STATIC_DEMO", status: "OK", detail: "Mode simulasi lokal aktif" }
+            { id: "LOG-1", time: new Date().toLocaleTimeString("id-ID"), event: "SESSION_INIT", status: "OK", detail: "Mode Simulasi Lokal Aktif" }
           ]
         },
         latest_exec: null,
         latest_alert: null
       };
 
-      Object.entries(state.prices).forEach(([p, val]) => {
-        seedHistoryIfNeeded(p, val);
-        ingestTick(p, val);
+      Object.entries(basePrices).forEach(([pair, px]) => {
+        candleBuckets[pair] = {};
+        seedHistoryIfNeeded(pair, px);
+        ingestTick(pair, px);
       });
-      renderAll();
-
-      if (!window.__nusaxDemoTicker) {
-        window.__nusaxDemoTicker = setInterval(() => {
-          if (!state) return;
-          Object.keys(state.prices).forEach((p) => {
-            const cur = state.prices[p];
-            const delta = (Math.random() - 0.495) * cur * 0.0008;
-            const nextP = Math.max(100, Math.round(cur + delta));
-            state.prices[p] = nextP;
-            state.orderbooks[p] = makeBook(nextP);
-            ingestTick(p, nextP);
-          });
-          state.trades.unshift({
-            time: new Date().toLocaleTimeString("id-ID"),
-            side: Math.random() > 0.48 ? "BUY" : "SELL",
-            price: state.prices[currentPair],
-            amount: +(0.002 + Math.random() * 0.08).toFixed(4)
-          });
-          state.trades = state.trades.slice(0, 25);
-          renderAll();
-        }, 1200);
-      }
     }
 
-    function connectWS() {
-      const isStaticHost =
-        window.location.hostname.endsWith(".github.io") ||
-        window.location.protocol === "file:";
-      const badge = document.getElementById("wsStatus");
+    function startStaticSimulationFallback() {
+      if (staticFallbackStarted) return;
+      staticFallbackStarted = true;
+      setBootProgress(75, "Backend lokal tidak terdeteksi, mengaktifkan simulasi...");
+      initStaticDemoState();
 
-      setBootProgress(45, isStaticHost
-        ? "Menyiapkan Mode Simulasi Statis (GitHub Pages)..."
-        : "Menghubungkan WebSocket Engine...");
-
-      if (isStaticHost || staticFallbackStarted) {
-        if (badge) {
-          badge.textContent = "● Demo Mode (Static)";
-          badge.classList.add("off");
-        }
-        setTimeout(() => {
-          initStaticDemoState();
-          setBootProgress(78, "Memuat Data Simulasi OHLCV...");
-          setBootProgress(100, "Terminal Siap");
-        }, 200);
-        return;
+      const el = document.getElementById("wsStatus");
+      if (el) {
+        el.className = "status";
+        el.textContent = "● Demo Mode";
       }
 
-      const ws = new WebSocket(WS_URL);
-      let opened = false;
-      const fallbackTimer = setTimeout(() => {
-        if (!opened && !staticFallbackStarted) {
-          try { ws.close(); } catch (e) {}
-          if (badge) {
-            badge.textContent = "● Demo Mode (Offline)";
-            badge.classList.add("off");
+      renderAll();
+      setBootProgress(100, "NusaX Terminal siap (Mode Simulasi Lokal)");
+
+      setInterval(() => {
+        if (!state) return;
+        ["BTC/IDR", "ETH/IDR", "SOL/IDR", "BNB/IDR"].forEach(pair => {
+          const cur = state.prices[pair];
+          const pct = (Math.random() - 0.495) * 0.0022;
+          const nextPx = Math.max(1000, Math.round(cur * (1 + pct)));
+          state.prices[pair] = nextPx;
+          state.orderbooks[pair] = makeSyntheticOrderbook(nextPx);
+          ingestTick(pair, nextPx);
+          if (pair === currentPair) {
+            state.trades.unshift({
+              time: new Date().toLocaleTimeString("id-ID"),
+              side: nextPx >= cur ? "BUY" : "SELL",
+              price: nextPx,
+              amount: +(0.002 + Math.random() * 0.15).toFixed(4)
+            });
+            state.trades = state.trades.slice(0, 30);
           }
-          initStaticDemoState();
-          setBootProgress(100, "Terminal Siap (Mode Demo)");
+        });
+
+        let eq = (state.balances.IDR || 0) + (state.locked_idr || 0);
+        ["BTC", "ETH", "SOL", "BNB"].forEach(a => { eq += (state.balances[a] || 0) * (state.prices[`${a}/IDR`] || 0); });
+        state.equity_curve.push({ t: Math.floor(Date.now() / 1000), v: Math.round(eq) });
+        if (state.equity_curve.length > 120) state.equity_curve.shift();
+
+        renderAll();
+      }, 1200);
+    }
+
+    // --- WEBSOCKET CONNECTION ---
+    function connectWS() {
+      setBootProgress(40, "Menghubungkan ke stream harga & SQLite...");
+      const ws = new WebSocket(WS_URL);
+      const fallbackTimer = setTimeout(() => {
+        if (!state && !staticFallbackStarted) {
+          try { ws.close(); } catch (e) {}
+          startStaticSimulationFallback();
         }
       }, 2200);
 
-      ws.onopen = async () => {
-        opened = true;
+      ws.onopen = () => {
         clearTimeout(fallbackTimer);
-        badge.textContent = "● Live Engine";
-        badge.classList.remove("off");
-        setBootProgress(78, "Memuat Historis OHLCV & SQLite Vault...");
-        await loadRealHistory(currentPair, tfSeconds);
-        setBootProgress(100, "Terminal Siap");
+        if (staticFallbackStarted) return;
+        setBootProgress(85, "Menyelaraskan data OHLCV & portofolio...");
+        const el = document.getElementById("wsStatus");
+        el.className = "status";
+        el.textContent = "● Live SQLite";
+        loadRealHistory(currentPair, tfSeconds);
       };
-      ws.onmessage = (e) => {
-        state = JSON.parse(e.data);
-        Object.entries(state.prices).forEach(([p, val]) => ingestTick(p, val));
+
+      ws.onmessage = (ev) => {
+        if (staticFallbackStarted) return;
+        state = JSON.parse(ev.data);
+        Object.entries(state.prices).forEach(([pair, px]) => ingestTick(pair, px));
         renderAll();
+        if (!bootCompleted) setBootProgress(100, "NusaX Terminal siap");
       };
-      ws.onerror = () => {
-        if (!opened && !staticFallbackStarted) {
-          clearTimeout(fallbackTimer);
-          badge.textContent = "● Demo Mode (Offline)";
-          badge.classList.add("off");
-          initStaticDemoState();
-          setBootProgress(100, "Terminal Siap (Mode Demo)");
-        }
-      };
+
       ws.onclose = () => {
         if (staticFallbackStarted) return;
-        badge.textContent = "● Reconnecting...";
-        badge.classList.add("off");
-        setTimeout(connectWS, 1500);
+        const el = document.getElementById("wsStatus");
+        el.className = "status off";
+        el.textContent = "● Reconnecting...";
+        if (!state) {
+          startStaticSimulationFallback();
+        } else {
+          setTimeout(connectWS, 1500);
+        }
+      };
+
+      ws.onerror = () => {
+        if (staticFallbackStarted) return;
+        clearTimeout(fallbackTimer);
+        if (!state) {
+          startStaticSimulationFallback();
+        } else {
+          ws.close();
+        }
       };
     }
 
-    persistIndicators();
+    updateInstalledCount();
     renderObjectTree();
-    window.addEventListener("resize", renderChart);
+    setBootProgress(15, "Menginisialisasi kriptografi sesi...");
     connectWS();
   </script>
 </body>
